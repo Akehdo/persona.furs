@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="format-detection" content="telephone=no">
+  <title>Каталог — PERSONA FURS, салон верхней одежды</title>
+  <meta name="description" content="PERSONA FURS — салон верхней одежды в Кокшетау: норковые шубы, пуховики, дублёнки, куртки, пальто, тренчи. Собственное производство, рассрочка 0-0-24, доставка по всему миру.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="img/logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ================= ШАПКА ================= -->
+<header class="header">
+  <div class="header__inner container">
+    <button class="icon-btn burger" data-open="mobileMenu" data-i18n-aria="menu">
+      <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <nav class="nav nav--left">
+      <a href="#" id="catalogToggle" data-i18n="catalog"></a>
+      <a href="#" data-open="giftModal" data-i18n="gift"></a>
+      <a href="#" class="accent" data-i18n="sale"></a>
+    </nav>
+    <a href="#" class="logo">
+      <span class="logo__mark" data-brand="monogram"></span>
+      <span class="logo__text">
+        <span class="logo__name" data-brand="name"></span>
+        <span class="logo__tag" data-brand="tagline"></span>
+      </span>
+    </a>
+    <nav class="nav nav--right">
+      <a href="#about" class="js-to-about" data-i18n="about"></a>
+      <a href="#" data-open="storesModal" data-i18n="stores"></a>
+      <div class="lang" role="group" aria-label="Язык / Тіл">
+        <button type="button" data-lang="ru">РУС</button><button type="button" data-lang="kz">ҚАЗ</button><button type="button" data-lang="en">ENG</button>
+      </div>
+      <button class="icon-btn fav-btn js-fav-toggle" data-i18n-aria="favs">
+        <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3 4.8 6.4 4.5c2-.2 3.4 1 4.1 2 .5.7 2.5.7 3 0 .7-1 2.1-2.2 4.1-2 3.4.3 5.2 3.7 3.6 6.9C19 15.6 12 20 12 20z"/></svg>
+        <span class="badge-count js-fav-count" hidden>0</span>
+      </button>
+      <button class="icon-btn search-btn" data-open="searchModal" data-i18n-aria="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      </button>
+    </nav>
+  </div>
+
+  <div class="mega" id="mega" hidden>
+    <div class="container mega__inner">
+      <div><h4 data-i18n="categories"></h4><div class="js-cats-links"></div></div>
+      <div><h4 data-i18n="furKind"></h4><div class="mega__cols js-fur-links"></div></div>
+      <div><h4 data-i18n="collections"></h4><div class="js-col-links"></div></div>
+    </div>
+  </div>
+</header>
+
+<!-- мобильное меню -->
+<aside class="drawer drawer--left" id="mobileMenu" aria-hidden="true">
+  <div class="drawer__head">
+    <b data-i18n="menu"></b>
+    <button class="icon-btn" data-close data-i18n-aria="close">✕</button>
+  </div>
+  <div class="drawer__lang lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru">Русский</button><button type="button" data-lang="kz">Қазақша</button><button type="button" data-lang="en">English</button>
+  </div>
+  <details class="drawer__acc" open><summary data-i18n="catalog"></summary><div class="js-cats-links"></div></details>
+  <details class="drawer__acc"><summary data-i18n="furKind"></summary><div class="js-fur-links"></div></details>
+  <details class="drawer__acc"><summary data-i18n="collections"></summary><div class="js-col-links"></div></details>
+  <nav class="drawer__nav">
+    <a href="#" class="accent" data-i18n="sale"></a>
+    <a href="#" data-open="giftModal" data-i18n="gift"></a>
+    <a href="#about" class="js-to-about" data-i18n="about"></a>
+    <a href="#" data-open="storesModal" data-i18n="stores"></a>
+    <a href="#" data-open="cityModal"><span data-i18n="city"></span>: <b class="js-city"></b></a>
+  </nav>
+  <div class="drawer__contacts">
+    <a class="drawer__phone" data-brand-href="tel" data-brand="phone"></a>
+    <a class="drawer__phone" data-brand-href="tel" data-brand="phone2"></a>
+    <p class="muted js-addr"></p>
+    <div class="socials js-socials"></div>
+  </div>
+</aside>
+
+<!-- ================= КАТАЛОГ ================= -->
+<main class="container">
+  <!-- первый экран: как на прежнем сайте — «Посмотреть коллекцию» прокручивает к каталогу -->
+  <section class="hero">
+    <div class="hero__body">
+      <p class="hero__brand" data-brand="tagline"></p>
+      <h2 class="hero__title" data-i18n="heroTitle"></h2>
+      <p class="hero__text" data-i18n="heroText"></p>
+      <div class="hero__actions">
+        <a href="#catalog" class="btn btn--light js-to-catalog" data-i18n="heroBtn"></a>
+        <a class="btn btn--ghost js-wa" target="_blank" rel="noopener" data-i18n="writeWa"></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="feats" aria-labelledby="featTitle">
+    <h2 class="visually-hidden" id="featTitle" data-i18n="featTitle"></h2>
+    <ul class="feats__list">
+      <li data-i18n="feat1"></li><li data-i18n="feat2"></li><li data-i18n="feat3"></li><li data-i18n="feat4"></li><li data-i18n="feat5"></li>
+    </ul>
+  </section>
+
+  <!-- рейтинг 2ГИС: только цифры и теги, без копирования текстов отзывов -->
+  <a class="rev js-reviews" id="reviewsBadge" hidden></a>
+
+  <nav class="cats js-cats-chips" id="catalog" aria-label="Категории"></nav>
+
+  <div class="catalog-head">
+    <h1 id="title"></h1>
+    <span class="pill" id="countLabel"></span>
+    <label class="sort">
+      <span data-i18n="sortBy" class="sort__label"></span>
+      <select id="sortSelect"></select>
+    </label>
+  </div>
+  <p class="stock-note" data-i18n="stockNote"></p>
+
+  <!-- панель фильтр/сортировка — только телефон, прилипает под шапкой -->
+  <div class="toolbar" id="toolbar">
+    <button class="tool" id="openFilters">
+      <svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      <span data-i18n="filter"></span><span class="tool__badge" id="filterBadge" hidden></span>
+    </button>
+    <button class="tool" data-open="sortSheet">
+      <svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>
+      <span id="sortLabel"></span>
+    </button>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="catalog">
+    <aside class="filters" id="filters" aria-label="Фильтр" aria-hidden="false">
+      <div class="filters__head">
+        <button class="icon-btn" data-close data-i18n-aria="close">✕</button>
+        <b data-i18n="filter"></b>
+        <button class="link-btn js-reset" data-i18n="reset"></button>
+      </div>
+      <div class="filters__body" id="filtersBody"></div>
+      <div class="filters__foot">
+        <button class="btn btn--dark btn--block" id="applyFilters"></button>
+      </div>
+    </aside>
+
+    <section class="results">
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden>
+        <p data-i18n="nothing"></p>
+        <button class="btn btn--dark js-reset" data-i18n="resetFilters"></button>
+      </div>
+      <div class="more-wrap"><button class="btn btn--outline" id="showMore" data-i18n="showMore"></button></div>
+      <nav class="pager" id="pager" aria-label="Страницы"></nav>
+    </section>
+  </div>
+
+  <!-- отзывы: заполняются из BRAND.reviews.items в config.js; пока пусто — блок скрыт -->
+  <section class="reviews" id="reviews" hidden>
+    <div class="reviews__head">
+      <h2 data-i18n="revBlockTitle"></h2>
+      <span class="reviews__sum" id="reviewsSum"></span>
+      <a class="btn btn--outline js-reviews" data-i18n="revAll"></a>
+    </div>
+    <div class="reviews__grid" id="reviewsGrid"></div>
+  </section>
+
+  <!-- О салоне и условия покупки: тексты в i18n.js (aboutHtml, termsHtml) на трёх языках -->
+  <section class="seo" id="about">
+    <h2 data-i18n="seoTitle"></h2>
+    <div data-i18n-html="aboutHtml"></div>
+    <h3 data-i18n="termsTitle"></h3>
+    <div data-i18n-html="termsHtml"></div>
+  </section>
+</main>
+
+<!-- ================= ФУТЕР ================= -->
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__brand">
+      <a href="#" class="logo logo--light">
+        <span class="logo__mark" data-brand="monogram"></span>
+        <span class="logo__text"><span class="logo__name" data-brand="name"></span><span class="logo__tag" data-brand="tagline"></span></span>
+      </a>
+      <a class="footer__phone" data-brand-href="tel" data-brand="phone"></a>
+      <a class="footer__phone" data-brand-href="tel" data-brand="phone2"></a>
+      <a class="footer__mail" data-brand-href="mailto" data-brand="email"></a>
+      <a href="#" data-open="storesModal" class="footer__city">📍 <span class="js-addr"></span></a>
+      <div class="socials js-socials"></div>
+    </div>
+    <details class="footer__col" open><summary data-i18n="catalog"></summary><div class="js-cats-links"></div></details>
+    <details class="footer__col" open><summary data-i18n="collections"></summary><div class="js-col-links"></div></details>
+    <details class="footer__col" open><summary data-i18n="company"></summary>
+      <div>
+        <a href="#about" class="js-to-about" data-i18n="about"></a><a href="#" data-i18n="aboutFur"></a><a href="#" data-i18n="guarantee"></a><a href="#" class="js-reviews" data-i18n="reviews"></a>
+        <a href="#" data-open="storesModal" data-i18n="stores"></a><a href="#" data-i18n="jobs"></a><a href="#" data-i18n="tailor"></a>
+      </div>
+    </details>
+  </div>
+  <div class="container footer__bottom">
+    <span>© <span data-brand="year"></span> <span data-brand="name"></span>. <span data-brand="legal"></span></span>
+    <a href="#" data-i18n="privacy"></a>
+  </div>
+</footer>
+
+<button class="ask-btn" data-open="askModal" data-i18n="ask"></button>
+
+<!-- нижняя панель — только телефон -->
+<nav class="tabbar" aria-label="Быстрые действия">
+  <button data-open="mobileMenu"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><span data-i18n="catalog"></span></button>
+  <button data-open="searchModal"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span data-i18n="search"></span></button>
+  <button class="js-fav-toggle"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3 4.8 6.4 4.5c2-.2 3.4 1 4.1 2 .5.7 2.5.7 3 0 .7-1 2.1-2.2 4.1-2 3.4.3 5.2 3.7 3.6 6.9C19 15.6 12 20 12 20z"/></svg><span data-i18n="favs"></span><i class="badge-count js-fav-count" hidden>0</i></button>
+  <button data-open="storesModal"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-i18n="stores"></span></button>
+  <a class="tabbar__wa" id="waTab" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.3-1.8-.9-.8.8c-1-.4-2-1.4-2.4-2.4l.8-.8-.9-1.8z"/></svg><span>WhatsApp</span></a>
+</nav>
+
+<!-- ================= МОДАЛКИ / ШТОРКИ ================= -->
+<div class="modal" id="searchModal" aria-hidden="true">
+  <div class="modal__box">
+    <button class="icon-btn modal__x" data-close data-i18n-aria="close">✕</button>
+    <h3 data-i18n="searchTitle"></h3>
+    <form id="searchForm" class="row">
+      <input type="search" id="searchInput" enterkeyhint="search" data-i18n-ph="searchPh">
+      <button class="btn btn--dark" data-i18n="find"></button>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="sortSheet" aria-hidden="true">
+  <div class="modal__box">
+    <button class="icon-btn modal__x" data-close data-i18n-aria="close">✕</button>
+    <h3 data-i18n="sortBy"></h3>
+    <div class="radio-list" id="sortList"></div>
+  </div>
+</div>
+
+<div class="modal" id="cityModal" aria-hidden="true">
+  <div class="modal__box">
+    <button class="icon-btn modal__x" data-close data-i18n-aria="close">✕</button>
+    <h3 data-i18n="chooseCity"></h3>
+    <div class="city-list" id="cityList"></div>
+  </div>
+</div>
+
+<div class="modal" id="storesModal" aria-hidden="true">
+  <div class="modal__box">
+    <button class="icon-btn modal__x" data-close data-i18n-aria="close">✕</button>
+    <h3 data-i18n="stores"></h3>
+    <div id="storesList"></div>
+  </div>
+</div>
+
+<div class="modal" id="giftModal" aria-hidden="true">
+  <div class="modal__box modal__box--wide">
+    <button class="icon-btn modal__x" data-close data-i18n-aria="close">✕</button>
+    <h3 data-i18n="gift"></h3>
+    <p class="muted gift__lead" data-i18n="giftLead"></p>
+    <div class="gift__grid" id="giftGrid"></div>
+    <h4 class="product__h" data-i18n="giftTermsTitle"></h4>
+    <ul class="gift__terms" id="giftTerms"></ul>
+  </div>
+</div>
+
+<div class="modal" id="productModal" aria-hidden="true">
+  <div class="modal__box modal__box--wide">
+    <button class="icon-btn modal__x" data-close data-i18n-aria="close">✕</button>
+    <div class="product" id="productView"></div>
+  </div>
+</div>
+
+<div class="modal" id="askModal" aria-hidden="true">
+  <div class="modal__box">
+    <button class="icon-btn modal__x" data-close data-i18n-aria="close">✕</button>
+    <div id="askFormWrap">
+      <h3 data-i18n="ask"></h3>
+      <p class="muted" data-i18n="askNote"></p>
+      <form id="askForm" class="stack">
+        <input required name="name" autocomplete="name" data-i18n-ph="yourName">
+        <input required name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (7__) ___-__-__">
+        <textarea name="msg" rows="3" data-i18n-ph="question"></textarea>
+        <label class="check"><input type="checkbox" required> <span data-i18n="agree"></span></label>
+        <button class="btn btn--dark btn--block" data-i18n="send"></button>
+      </form>
+    </div>
+    <div id="askDone" hidden>
+      <h3 data-i18n="sent"></h3>
+      <p data-i18n="thanks"></p>
+    </div>
+  </div>
+</div>
+
+<div class="cookie" id="cookie" hidden>
+  <p data-i18n="cookie"></p>
+  <button class="btn btn--dark" id="cookieOk" data-i18n="cookieOk"></button>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script src="products.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
