@@ -1,0 +1,24 @@
+# Netlify — статическое демо сайта (без админки). Рабочий сайт с админкой — на Railway, см. DEPLOY.md.
+[build]
+  publish = "public"
+  command = "node scripts/build-static.js"
+
+# каталог: на Railway его отдаёт сервер, здесь — готовый файл из сборки
+[[redirects]]
+  from = "/api/products"
+  to = "/catalog.json"
+  status = 200
+  force = true
+
+# админке нужен сервер — на Netlify её нет
+[[redirects]]
+  from = "/admin/*"
+  to = "/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/admin"
+  to = "/"
+  status = 302
+  force = true
