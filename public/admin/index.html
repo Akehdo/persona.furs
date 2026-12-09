@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Админка — PERSONA FURS</title>
+  <link rel="icon" href="/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- ============ вход ============ -->
+<section class="login" id="loginView" hidden>
+  <form class="login__box" id="loginForm">
+    <img class="login__logo" src="/img/logo.png" alt="">
+    <h1>Вход в админку</h1>
+    <p class="muted" id="loginNote">PERSONA FURS — управление каталогом</p>
+    <label class="field"><span>Логин</span><input name="login" autocomplete="username" required></label>
+    <label class="field"><span>Пароль</span><input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="loginErr" hidden></p>
+    <button class="btn btn--dark btn--block">Войти</button>
+  </form>
+</section>
+
+<!-- ============ каталог ============ -->
+<div id="appView" hidden>
+  <header class="top">
+    <div class="top__in">
+      <a class="brand" href="/" target="_blank" rel="noopener"><img src="/img/logo.png" alt=""><span>PERSONA FURS<small>админка каталога</small></span></a>
+      <div class="top__act">
+        <a class="btn btn--ghost" href="/" target="_blank" rel="noopener">Открыть сайт ↗</a>
+        <button class="btn btn--ghost" id="logoutBtn">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="head">
+      <h1>Товары <span class="pill" id="countPill"></span></h1>
+      <div class="head__act">
+        <button class="btn btn--outline" id="importBtn">Импорт CSV</button>
+        <button class="btn btn--outline" id="exportBtn">Экспорт CSV</button>
+        <button class="btn btn--dark" id="addBtn">+ Добавить товар</button>
+      </div>
+    </div>
+
+    <div class="bar">
+      <input type="search" id="q" placeholder="Поиск по названию или артикулу">
+      <div class="seg" id="seg" role="group" aria-label="Показать">
+        <button data-f="all" class="on">Все</button><button data-f="sale">Со скидкой</button><button data-f="new">Новинки</button><button data-f="hidden">Скрытые</button>
+      </div>
+    </div>
+
+    <div class="bulk" id="bulkBar" hidden>
+      <span id="bulkCount"></span>
+      <button class="link" id="bulkHide">Скрыть с сайта</button>
+      <button class="link" id="bulkShow">Показать на сайте</button>
+      <button class="link link--danger" id="bulkDel">Удалить</button>
+      <button class="link" id="bulkClear">Снять выделение</button>
+    </div>
+
+    <div class="table" id="table">
+      <div class="row row--head">
+        <label class="cb"><input type="checkbox" id="checkAll" aria-label="Выбрать все"></label>
+        <span></span><span>Товар</span><span>Категория</span><span>Цена</span><span>На сайте</span><span></span>
+      </div>
+      <div id="rows"></div>
+    </div>
+    <p class="empty" id="empty" hidden>Ничего не найдено</p>
+  </main>
+</div>
+
+<!-- ============ форма товара ============ -->
+<dialog class="dlg" id="editDlg">
+  <form id="editForm" class="dlg__form" novalidate>
+    <header class="dlg__head">
+      <h2 id="editTitle">Новый товар</h2>
+      <button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+    </header>
+    <div class="dlg__body">
+      <div class="photos">
+        <div class="photos__grid" id="photos"></div>
+        <label class="photos__add" id="dropZone">
+          <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+          <b>+ Добавить фото</b><span>JPG, PNG или WebP · можно перетащить сюда · первое фото — главное</span>
+        </label>
+      </div>
+
+      <div class="grid2">
+        <label class="field"><span>Артикул *</span><input name="sku" required maxlength="40"></label>
+        <label class="field"><span>Категория</span><input name="type" list="dl-type" maxlength="60"></label>
+      </div>
+      <label class="field"><span>Название *</span><input name="name" required maxlength="200" placeholder="Шуба из норки «Милана»"></label>
+      <details class="more">
+        <summary>Название на казахском и английском</summary>
+        <label class="field"><span>Қазақша</span><input name="nameKz" maxlength="200"></label>
+        <label class="field"><span>English</span><input name="nameEn" maxlength="200"></label>
+        <p class="hint">Если не заполнить — на этих языках покажется русское название.</p>
+      </details>
+
+      <fieldset class="prices">
+        <legend>Цена, ₸</legend>
+        <div class="grid2">
+          <label class="field"><span>Цена *</span><input name="price" inputmode="numeric" required placeholder="1 150 000"></label>
+          <label class="field"><span>Старая цена</span><input name="oldPrice" inputmode="numeric" placeholder="необязательно"></label>
+        </div>
+        <div class="preview" id="pricePreview"></div>
+      </fieldset>
+
+      <div class="grid3">
+        <label class="field"><span>Мех</span><input name="fur" list="dl-fur" maxlength="60"></label>
+        <label class="field"><span>Цвет</span><input name="color" list="dl-color" maxlength="60"></label>
+        <label class="field"><span>Длина, см</span><input name="length" inputmode="numeric"></label>
+        <label class="field"><span>Отделка</span><input name="trim" list="dl-trim" maxlength="60"></label>
+        <label class="field"><span>Воротник</span><input name="collar" list="dl-collar" maxlength="60"></label>
+        <label class="field"><span>Приоритет 0–100</span><input name="popularity" inputmode="numeric" placeholder="50"></label>
+      </div>
+      <p class="hint">Приоритет — порядок в сортировке «Популярные»: чем больше, тем выше.</p>
+
+      <div class="toggles">
+        <label class="check"><input type="checkbox" name="isNew"> Метка NEW</label>
+        <label class="check"><input type="checkbox" name="hidden"> Скрыть с сайта</label>
+      </div>
+      <p class="err" id="editErr" hidden></p>
+    </div>
+    <footer class="dlg__foot">
+      <button type="button" class="link link--danger" id="delOne" hidden>Удалить товар</button>
+      <span class="sp"></span>
+      <button type="button" class="btn btn--outline" data-close>Отмена</button>
+      <button class="btn btn--dark" id="saveBtn">Сохранить</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- ============ импорт ============ -->
+<dialog class="dlg dlg--narrow" id="importDlg">
+  <div class="dlg__form">
+    <header class="dlg__head"><h2>Импорт каталога из таблицы</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></header>
+    <div class="dlg__body">
+      <ol class="steps">
+        <li>Скачайте <button class="link" id="tplBtn">шаблон</button> или текущий каталог («Экспорт CSV»).</li>
+        <li>Заполните в Excel или Google Таблицах и сохраните как <b>CSV</b>.</li>
+        <li>Загрузите файл. Товары с тем же артикулом <b>обновятся</b>, новые — <b>добавятся</b>. Пустые ячейки не стирают то, что уже заполнено; пустая «Старая цена» убирает зачёркивание.</li>
+      </ol>
+      <label class="photos__add"><input type="file" id="csvInput" accept=".csv,text/csv" hidden><b>Выбрать CSV-файл</b><span>разделитель «;» или «,», кодировка UTF-8</span></label>
+      <div id="importResult"></div>
+    </div>
+    <footer class="dlg__foot"><span class="sp"></span><button type="button" class="btn btn--outline" data-close>Закрыть</button><button class="btn btn--dark" id="importGo" hidden>Загрузить</button></footer>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<datalist id="dl-type"></datalist><datalist id="dl-fur"></datalist><datalist id="dl-color"></datalist><datalist id="dl-trim"></datalist><datalist id="dl-collar"></datalist>
+
+<script src="/config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

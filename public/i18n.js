@@ -9,7 +9,7 @@ const reviewsLink = (label) => (BR.reviewsUrl ? `<a href="${BR.reviewsUrl}" targ
 
 window.I18N = {
   ru: {
-    catalog: 'Каталог', gift: 'Подарочные сертификаты', sale: 'Акции', about: 'О салоне', stores: 'Контакты',
+    catalog: 'Каталог', sale: 'Акции', about: 'О салоне', stores: 'Контакты',
     menu: 'Меню', city: 'Город', search: 'Поиск', favs: 'Избранное', call: 'Позвонить',
     c_coats: 'Шубы', c_down: 'Пуховики', c_sheepskin: 'Дублёнки', c_jackets: 'Куртки', c_wind: 'Ветровки', c_coat: 'Пальто', c_vests: 'Жилеты', c_ecofur: 'Эко-шубы', c_trench: 'Тренчи',
     categories: 'Категории', furKind: 'Вид меха', collections: 'Коллекции', company: 'Компания',
@@ -18,7 +18,7 @@ window.I18N = {
     sortBy: 'Сортировка', sort_pop: 'По популярности', 'sort_price-asc': 'Сначала дешевле', 'sort_price-desc': 'Сначала дороже', 'sort_disc-desc': 'Скидка: больше', 'sort_disc-asc': 'Скидка: меньше',
     filter: 'Фильтр', reset: 'Сбросить', resetAll: 'Сбросить всё', apply: 'Применить', showN: (n) => `Показать ${n} ${plural(n, 'модель', 'модели', 'моделей')}`,
     price: 'Цена', from: 'от', to: 'до', type: 'Тип', length: 'Длина, см', color: 'Цвет', trim: 'Отделка', collar: 'Ворот',
-    more: (n) => `Ещё (+${n})`, less: 'Свернуть', benefit: 'выгода', sku: 'Арт.', perMonth: (s) => `от ${s}/мес`, toFav: 'В избранное',
+    more: (n) => `Ещё (+${n})`, less: 'Свернуть', benefit: 'выгода', sku: 'Арт.', photo: 'Фото', perMonth: (s) => `от ${s}/мес`, toFav: 'В избранное',
     nothing: 'По выбранным параметрам ничего не найдено.', resetFilters: 'Сбросить фильтры', showMore: 'Показать ещё', back: 'Назад', next: 'Вперёд',
     searchTitle: 'Поиск по каталогу', find: 'Найти', searchPh: 'Например: норковая шуба, артикул 200173',
     chooseCity: 'Выберите город', ask: 'Задать вопрос', askNote: 'Заявка откроется в WhatsApp — останется нажать «Отправить». Отвечаем с 10:30 до 21:00.',
@@ -41,11 +41,6 @@ window.I18N = {
     revSrc: { '2gis': '2ГИС', whatsapp: 'WhatsApp', instagram: 'Instagram' },
     revCount: (a, b, na, nb) => `${a} ${plural(na, 'оценка', 'оценки', 'оценок')}, ${b} ${plural(nb, 'отзыв', 'отзыва', 'отзывов')}`,
     revTags: 'Покупатели отмечают: большой выбор, вежливый персонал, качественный мех, хорошие скидки',
-    giftLead: 'Лучший подарок — возможность выбрать то, что по душе. Сертификат действует на всё в салоне: шубы, пуховики, дублёнки, пальто и аксессуары.',
-    giftCard: 'Подарочный сертификат', giftAny: 'Любая сумма', giftAnyFrom: (s) => `от ${s}`, giftBuy: 'Заказать',
-    giftTermsTitle: 'Условия',
-    giftTerms: (m) => [`Срок действия — ${m} месяцев с даты покупки.`, 'Действует на все товары, в том числе со скидкой.', 'Можно оплатить часть покупки, разницу — доплатить.', 'Оформим в фирменном конверте в салоне или пришлём электронный сертификат в WhatsApp.', 'Не обменивается на деньги.'],
-    giftWa: (a) => `Здравствуйте! Хочу приобрести подарочный сертификат на ${a}.`, giftWaAny: 'Здравствуйте! Хочу приобрести подарочный сертификат на свою сумму.',
     seoTitle: `О салоне ${BR.name}`,
     aboutHtml: `<p>Салон верхней одежды ${BR.name} представляет эксклюзивные модели норковых шуб, пуховиков, дублёнок, курток, ветровок, пальто, жилетов, эко-шуб, тренчей и других изделий.</p>
       <p>Мы стремимся предлагать нашим клиентам лучшие модели, которые подчёркивают индивидуальный стиль и характер, уделяя особое внимание качеству, комфорту и актуальному дизайну. Вся продукция ${BR.name} проходит строгий контроль качества и отвечает высоким стандартам пошива.</p>
@@ -62,13 +57,13 @@ window.I18N = {
         <li>Доставка по всему миру.</li>
         <li>Гарантия на шубы — 1 год.</li>
         <li>Обмен и возврат в течение 14 дней согласно закону РК «О защите прав потребителей».</li>
-        <li>Подарочных карт нет, но можно приобрести подарочный сертификат.</li>
+        <li>Подарочные сертификаты — только в салоне (в печатном виде).</li>
         <li>Индивидуальный пошив.</li>
         <li>${reviewsLink('Отзывы покупателей в 2ГИС')}.</li>
       </ul>`,
   },
   kz: {
-    catalog: 'Каталог', gift: 'Сыйлық сертификаттары', sale: 'Акциялар', about: 'Салон туралы', stores: 'Байланыс',
+    catalog: 'Каталог', sale: 'Акциялар', about: 'Салон туралы', stores: 'Байланыс',
     menu: 'Мәзір', city: 'Қала', search: 'Іздеу', favs: 'Таңдаулылар', call: 'Қоңырау шалу',
     c_coats: 'Тондар', c_down: 'Пуховиктер', c_sheepskin: 'Дублёнкалар', c_jackets: 'Күртелер', c_wind: 'Жел күртелер', c_coat: 'Пальто', c_vests: 'Жилеттер', c_ecofur: 'Эко-тондар', c_trench: 'Тренчтер',
     categories: 'Санаттар', furKind: 'Тері түрі', collections: 'Коллекциялар', company: 'Компания',
@@ -77,7 +72,7 @@ window.I18N = {
     sortBy: 'Сұрыптау', sort_pop: 'Танымалдығы бойынша', 'sort_price-asc': 'Алдымен арзаны', 'sort_price-desc': 'Алдымен қымбаты', 'sort_disc-desc': 'Жеңілдік: көбірек', 'sort_disc-asc': 'Жеңілдік: азырақ',
     filter: 'Сүзгі', reset: 'Тазалау', resetAll: 'Барлығын тазалау', apply: 'Қолдану', showN: (n) => `${n} модельді көрсету`,
     price: 'Бағасы', from: 'бастап', to: 'дейін', type: 'Түрі', length: 'Ұзындығы, см', color: 'Түсі', trim: 'Әрлеуі', collar: 'Жаға',
-    more: (n) => `Тағы (+${n})`, less: 'Жасыру', benefit: 'жеңілдік', sku: 'Арт.', perMonth: (s) => `айына ${s} бастап`, toFav: 'Таңдаулыларға',
+    more: (n) => `Тағы (+${n})`, less: 'Жасыру', benefit: 'жеңілдік', sku: 'Арт.', photo: 'Сурет', perMonth: (s) => `айына ${s} бастап`, toFav: 'Таңдаулыларға',
     nothing: 'Таңдалған параметрлер бойынша ештеңе табылмады.', resetFilters: 'Сүзгілерді тазалау', showMore: 'Тағы көрсету', back: 'Артқа', next: 'Алға',
     searchTitle: 'Каталог бойынша іздеу', find: 'Табу', searchPh: 'Мысалы: норка тон, артикул 200173',
     chooseCity: 'Қаланы таңдаңыз', ask: 'Сұрақ қою', askNote: 'Өтінім WhatsApp-та ашылады — тек «Жіберу» түймесін басыңыз. 10:30-дан 21:00-ге дейін жауап береміз.',
@@ -100,11 +95,6 @@ window.I18N = {
     revSrc: { '2gis': '2ГИС', whatsapp: 'WhatsApp', instagram: 'Instagram' },
     revCount: (a, b) => `${a} баға, ${b} пікір`,
     revTags: 'Сатып алушылар атап өтеді: үлкен таңдау, сыпайы қызметкерлер, сапалы тері, жақсы жеңілдіктер',
-    giftLead: 'Ең жақсы сыйлық — өзі таңдау мүмкіндігі. Сертификат салондағы барлық тауарға жарамды: тондар, пуховиктер, дублёнкалар, пальто және аксессуарлар.',
-    giftCard: 'Сыйлық сертификаты', giftAny: 'Кез келген сома', giftAnyFrom: (s) => `${s} бастап`, giftBuy: 'Тапсырыс беру',
-    giftTermsTitle: 'Шарттары',
-    giftTerms: (m) => [`Жарамдылық мерзімі — сатып алған күннен бастап ${m} ай.`, 'Барлық тауарға, соның ішінде жеңілдіктегі тауарларға да жарамды.', 'Сатып алудың бір бөлігін төлеп, қалғанын қосымша төлеуге болады.', 'Салонда фирмалық конвертте рәсімдейміз немесе электронды сертификатты WhatsApp-қа жібереміз.', 'Ақшаға айырбасталмайды.'],
-    giftWa: (a) => `Сәлеметсіз бе! ${a} сомасына сыйлық сертификатын сатып алғым келеді.`, giftWaAny: 'Сәлеметсіз бе! Өз сомама сыйлық сертификатын сатып алғым келеді.',
     seoTitle: `${BR.name} салоны туралы`,
     aboutHtml: `<p>${BR.name} сырт киім салоны норка тондарының, пуховиктердің, дублёнкалардың, күртелердің, жел күртелердің, пальтолардың, жилеттердің, эко-тондардың, тренчтердің және басқа да бұйымдардың эксклюзивті үлгілерін ұсынады.</p>
       <p>Біз клиенттерімізге жеке стиль мен мінезді айқындайтын ең үздік үлгілерді ұсынуға тырысамыз және сапаға, жайлылыққа әрі заманауи дизайнға ерекше назар аударамыз. ${BR.name} өнімдерінің барлығы қатаң сапа бақылауынан өтеді және тігудің жоғары стандарттарына сай келеді.</p>
@@ -121,7 +111,7 @@ window.I18N = {
         <li>Бүкіл әлем бойынша жеткізу.</li>
         <li>Тондарға 1 жыл кепілдік.</li>
         <li>ҚР «Тұтынушылардың құқықтарын қорғау туралы» Заңына сәйкес 14 күн ішінде айырбастау және қайтару.</li>
-        <li>Сыйлық карталары жоқ, бірақ сыйлық сертификатын сатып алуға болады.</li>
+        <li>Сыйлық сертификаттары — тек салонда (баспа түрінде).</li>
         <li>Жеке тігу.</li>
         <li>${reviewsLink('Сатып алушылардың 2ГИС-тегі пікірлері')}.</li>
       </ul>`,
@@ -134,7 +124,7 @@ window.I18N = {
     },
   },
   en: {
-    catalog: 'Catalogue', gift: 'Gift certificates', sale: 'Offers', about: 'About us', stores: 'Contacts',
+    catalog: 'Catalogue', sale: 'Offers', about: 'About us', stores: 'Contacts',
     menu: 'Menu', city: 'City', search: 'Search', favs: 'Favourites', call: 'Call',
     c_coats: 'Fur coats', c_down: 'Down jackets', c_sheepskin: 'Sheepskin coats', c_jackets: 'Jackets', c_wind: 'Windbreakers', c_coat: 'Coats', c_vests: 'Vests', c_ecofur: 'Faux fur coats', c_trench: 'Trench coats',
     categories: 'Categories', furKind: 'Fur', collections: 'Collections', company: 'Company',
@@ -143,7 +133,7 @@ window.I18N = {
     sortBy: 'Sort by', sort_pop: 'Popularity', 'sort_price-asc': 'Price: low to high', 'sort_price-desc': 'Price: high to low', 'sort_disc-desc': 'Discount: highest', 'sort_disc-asc': 'Discount: lowest',
     filter: 'Filter', reset: 'Reset', resetAll: 'Reset all', apply: 'Apply', showN: (n) => `Show ${n} ${n === 1 ? 'item' : 'items'}`,
     price: 'Price', from: 'from', to: 'to', type: 'Type', length: 'Length, cm', color: 'Colour', trim: 'Trim', collar: 'Collar',
-    more: (n) => `More (+${n})`, less: 'Show less', benefit: 'save', sku: 'Art.', perMonth: (s) => `from ${s}/mo`, toFav: 'Add to favourites',
+    more: (n) => `More (+${n})`, less: 'Show less', benefit: 'save', sku: 'Art.', photo: 'Photo', perMonth: (s) => `from ${s}/mo`, toFav: 'Add to favourites',
     nothing: 'Nothing matches the selected filters.', resetFilters: 'Reset filters', showMore: 'Show more', back: 'Back', next: 'Next',
     searchTitle: 'Search the catalogue', find: 'Search', searchPh: 'E.g. mink coat, article 200173',
     chooseCity: 'Choose your city', ask: 'Ask a question', askNote: 'Your request will open in WhatsApp — just tap “Send”. We reply from 10:30 to 21:00.',
@@ -166,11 +156,6 @@ window.I18N = {
     revSrc: { '2gis': '2GIS', whatsapp: 'WhatsApp', instagram: 'Instagram' },
     revCount: (a, b) => `${a} ratings, ${b} reviews`,
     revTags: 'Customers highlight: wide choice, friendly staff, quality fur, good discounts',
-    giftLead: 'The best gift is the freedom to choose. The certificate is valid for everything in the salon: fur coats, down jackets, sheepskin coats, coats and accessories.',
-    giftCard: 'Gift certificate', giftAny: 'Any amount', giftAnyFrom: (s) => `from ${s}`, giftBuy: 'Order',
-    giftTermsTitle: 'Terms',
-    giftTerms: (m) => [`Valid for ${m} months from the date of purchase.`, 'Valid for all items, including discounted ones.', 'Can cover part of a purchase — just pay the difference.', 'Issued in a branded envelope at the salon or sent as an e-certificate via WhatsApp.', 'Cannot be exchanged for cash.'],
-    giftWa: (a) => `Hello! I’d like to buy a gift certificate for ${a}.`, giftWaAny: 'Hello! I’d like to buy a gift certificate for a custom amount.',
     seoTitle: `About ${BR.name}`,
     aboutHtml: `<p>${BR.name} is an outerwear salon offering exclusive mink coats, down jackets, sheepskin coats, jackets, windbreakers, coats, vests, faux fur coats, trench coats and more.</p>
       <p>We strive to offer our customers the best models that highlight their individual style and character, paying special attention to quality, comfort and contemporary design. Every ${BR.name} product passes strict quality control and meets high tailoring standards.</p>
@@ -187,7 +172,7 @@ window.I18N = {
         <li>Worldwide delivery.</li>
         <li>1-year warranty on fur coats.</li>
         <li>Exchange and return within 14 days under the Consumer Protection Law of Kazakhstan.</li>
-        <li>We don’t offer gift cards, but gift certificates are available.</li>
+        <li>Gift certificates are available in printed form at the salon only.</li>
         <li>Made-to-measure tailoring.</li>
         <li>${reviewsLink('Customer reviews on 2GIS')}.</li>
       </ul>`,

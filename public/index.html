@@ -23,7 +23,6 @@
     </button>
     <nav class="nav nav--left">
       <a href="#" id="catalogToggle" data-i18n="catalog"></a>
-      <a href="#" data-open="giftModal" data-i18n="gift"></a>
       <a href="#" class="accent" data-i18n="sale"></a>
     </nav>
     <a href="#" class="logo">
@@ -72,7 +71,6 @@
   <details class="drawer__acc"><summary data-i18n="collections"></summary><div class="js-col-links"></div></details>
   <nav class="drawer__nav">
     <a href="#" class="accent" data-i18n="sale"></a>
-    <a href="#" data-open="giftModal" data-i18n="gift"></a>
     <a href="#about" class="js-to-about" data-i18n="about"></a>
     <a href="#" data-open="storesModal" data-i18n="stores"></a>
     <a href="#" data-open="cityModal"><span data-i18n="city"></span>: <b class="js-city"></b></a>
@@ -255,17 +253,6 @@
   </div>
 </div>
 
-<div class="modal" id="giftModal" aria-hidden="true">
-  <div class="modal__box modal__box--wide">
-    <button class="icon-btn modal__x" data-close data-i18n-aria="close">✕</button>
-    <h3 data-i18n="gift"></h3>
-    <p class="muted gift__lead" data-i18n="giftLead"></p>
-    <div class="gift__grid" id="giftGrid"></div>
-    <h4 class="product__h" data-i18n="giftTermsTitle"></h4>
-    <ul class="gift__terms" id="giftTerms"></ul>
-  </div>
-</div>
-
 <div class="modal" id="productModal" aria-hidden="true">
   <div class="modal__box modal__box--wide">
     <button class="icon-btn modal__x" data-close data-i18n-aria="close">✕</button>
@@ -303,7 +290,6 @@
 
 <script src="config.js"></script>
 <script src="i18n.js"></script>
-<script src="products.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
