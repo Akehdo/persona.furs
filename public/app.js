@@ -1,8 +1,19 @@
-(function () {
+(async function () {
   'use strict';
   const B = window.BRAND;
-  const ALL = window.CATALOG.products;
-  const COLORS = window.CATALOG.COLORS;
+  const COLORS = B.colors || {};
+  // каталог отдаёт сервер (его правят в админке /admin)
+  const prep = (p) => {
+    const oldPrice = p.oldPrice > p.price ? p.oldPrice : null;          // зачёркиваем, только если старая цена больше новой
+    const images = Array.isArray(p.images) ? p.images : p.image ? [p.image] : [];
+    return { ...p, oldPrice, discount: oldPrice ? Math.round((1 - p.price / oldPrice) * 100) : 0,
+      images, image: images[0] || null, colorHex: p.colorHex || COLORS[p.color] || '#b9b4ad', nameKz: p.nameKz || '', length: p.length ?? null };
+  };
+  let ALL = [];
+  try {
+    const r = await fetch('/api/products', { cache: 'no-cache' });
+    if (r.ok) ALL = (await r.json()).products.map(prep);
+  } catch (e) { console.warn('Каталог не загрузился', e); }
   const PER_PAGE = 18;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -38,7 +49,6 @@
     buildNavLinks();
     buildSort();
     renderStores(currentCity);
-    renderGift();
     renderReviews();
   }
 
@@ -81,18 +91,6 @@
     b.textContent = c.classList.contains('open') ? t('less') : t('revMore');
   });
 
-  /* ================= подарочные сертификаты (мок-данные из config.js) ================= */
-  function renderGift() {
-    const G = B.gift; if (!G) return;
-    const logo = B.logoUrl ? `<img class="gift__logo" src="${B.logoUrl}" alt="">` : '';
-    const cert = (amountHtml, waText) => `<div class="gift__item">
-      <div class="gift__card">${logo}<span class="gift__brand">${esc(B.name)}</span><span class="gift__label">${t('giftCard')}</span><b class="gift__amount">${amountHtml}</b></div>
-      ${B.whatsapp ? `<a class="btn btn--outline btn--block" href="${waUrl(waText)}" target="_blank" rel="noopener">${t('giftBuy')}</a>` : ''}
-    </div>`;
-    $('#giftGrid').innerHTML = G.amounts.map((a) => cert(money(a), t('giftWa', money(a)))).join('') +
-      (G.customFrom ? cert(`${t('giftAny')}<small>${t('giftAnyFrom', money(G.customFrom))}</small>`, t('giftWaAny')) : '');
-    $('#giftTerms').innerHTML = t('giftTerms', G.validityMonths).map((s) => `<li>${esc(s)}</li>`).join('');
-  }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-lang]'); if (!b) return;
     lang = b.dataset.lang; store.set('lang', lang); applyTexts(); render();
@@ -191,10 +189,11 @@
   </defs></svg>`);
 
   /* ================= состояние ================= */
-  const PRICE_MIN = Math.floor(Math.min(...ALL.map((p) => p.price)) / 10000) * 10000;
-  const PRICE_MAX = Math.ceil(Math.max(...ALL.map((p) => p.price)) / 10000) * 10000;
-  const LEN_MIN = Math.min(...ALL.map((p) => p.length));
-  const LEN_MAX = Math.max(...ALL.map((p) => p.length));
+  const PRICES = ALL.map((p) => p.price), LENS = ALL.map((p) => p.length).filter((v) => v != null);
+  const PRICE_MIN = PRICES.length ? Math.floor(Math.min(...PRICES) / 10000) * 10000 : 0;
+  const PRICE_MAX = PRICES.length ? Math.ceil(Math.max(...PRICES) / 10000) * 10000 : 0;
+  const LEN_MIN = LENS.length ? Math.min(...LENS) : 0;
+  const LEN_MAX = LENS.length ? Math.max(...LENS) : 0;
   const FACETS = [
     { key: 'fur', title: 'furKind', limit: 5 },
     { key: 'type', title: 'type' },
@@ -210,7 +209,7 @@
 
   function match(p, skip) {
     if (p.price < S.price[0] || p.price > S.price[1]) return false;
-    if (p.length < S.length[0] || p.length > S.length[1]) return false;
+    if (p.length != null && (p.length < S.length[0] || p.length > S.length[1])) return false;
     for (const f of FACETS) if (f.key !== skip && S[f.key].size && !S[f.key].has(p[f.key])) return false;
     if (onlyFavs && !favs.has(p.id)) return false;
     if (S.q) {
@@ -289,7 +288,7 @@
     let html = rangeGroup('price', PRICE_MIN, PRICE_MAX, 10000);
     for (const f of FACETS) {
       html += `<div class="f-group" data-facet="${f.key}"><button type="button" class="f-group__title" data-t="${f.title}"></button><div class="f-group__content"></div></div>`;
-      if (f.key === 'type') html += rangeGroup('length', LEN_MIN, LEN_MAX, 1);
+      if (f.key === 'type' && LEN_MAX > LEN_MIN) html += rangeGroup('length', LEN_MIN, LEN_MAX, 1);
     }
     $('#filtersBody').innerHTML = html;
     $$('.f-group__title').forEach((b) => b.addEventListener('click', () => b.parentElement.classList.toggle('collapsed')));
@@ -313,7 +312,7 @@
     $$('[data-range]').forEach((g) => {
       const key = g.dataset.range, r = S[key];
       const sliders = $$('input[type=range]', g), nums = $$('input[type=number]', g);
-      const lo = +sliders[0].min, hi = +sliders[0].max;
+      const lo = +sliders[0].min, hi = Math.max(+sliders[0].max, lo + 1);
       sliders.forEach((s, i) => (s.value = r[i]));
       nums.forEach((n, i) => { if (document.activeElement !== n) n.value = r[i]; });
       const fill = $('.dual__fill', g);
@@ -324,9 +323,9 @@
       const box = $(`[data-facet="${f.key}"] .f-group__content`);
       const counts = {};
       ALL.forEach((p) => { if (match(p, f.key)) counts[p[f.key]] = (counts[p[f.key]] || 0) + 1; });
-      const opts = [...new Set(ALL.map((p) => p[f.key]))].sort((a, b) => (counts[b] || 0) - (counts[a] || 0));
+      const opts = [...new Set(ALL.map((p) => p[f.key]).filter(Boolean))].sort((a, b) => (counts[b] || 0) - (counts[a] || 0));
       if (f.swatch) {
-        box.innerHTML = `<div class="swatches">${opts.map((o) => `<button type="button" class="swatch${S[f.key].has(o) ? ' on' : ''}" data-v="${esc(o)}" title="${tv(o)} (${counts[o] || 0})" aria-label="${tv(o)}" aria-pressed="${S[f.key].has(o)}" style="background:${COLORS[o]}"></button>`).join('')}</div>`;
+        box.innerHTML = `<div class="swatches">${opts.map((o) => `<button type="button" class="swatch${S[f.key].has(o) ? ' on' : ''}" data-v="${esc(o)}" title="${tv(o)} (${counts[o] || 0})" aria-label="${tv(o)}" aria-pressed="${S[f.key].has(o)}" style="background:${COLORS[o] || '#b9b4ad'}"></button>`).join('')}</div>`;
       } else {
         const expanded = box.dataset.expanded === '1';
         const lim = f.limit && !expanded ? f.limit : opts.length;
@@ -377,7 +376,7 @@
   function card(p) {
     const name = esc(pname(p));
     const labels = (p.isNew ? '<span class="label label--new">NEW</span>' : '') + (p.discount ? `<span class="label label--sale"><small>${t('benefit')}</small>−${p.discount}%</span>` : '');
-    const img = p.image ? `<img src="${p.image}" alt="${name}" loading="lazy">` : coatSVG(p);
+    const img = p.image ? `<img src="${esc(p.image)}" alt="${name}" loading="lazy">` : coatSVG(p);
     const months = B.installment && B.installment.months;
     return `<article class="card" data-id="${p.id}">
       <a href="#" class="card__img" aria-label="${name}">${img}<span class="labels">${labels}</span></a>
@@ -432,9 +431,10 @@
     const name = esc(pname(p));
     const months = B.installment && B.installment.months;
     const labels = (p.isNew ? '<span class="label label--new">NEW</span>' : '') + (p.discount ? `<span class="label label--sale"><small>${t('benefit')}</small>−${p.discount}%</span>` : '');
-    const specs = [['furKind', tv(p.fur)], ['type', tv(p.type)], ['color', tv(p.color)], ['length', p.length], ['trim', tv(p.trim)], ['collar', tv(p.collar)]];
+    const specs = [['furKind', p.fur && tv(p.fur)], ['type', p.type && tv(p.type)], ['color', p.color && tv(p.color)], ['length', p.length], ['trim', p.trim && tv(p.trim)], ['collar', p.collar && tv(p.collar)]].filter(([, v]) => v != null && v !== '');
+    const thumbs = p.images.length > 1 ? `<div class="product__thumbs">${p.images.map((u, i) => `<button type="button" class="${i ? '' : 'on'}" data-img="${esc(u)}" aria-label="${t('photo')} ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : '';
     $('#productView').innerHTML = `
-      <div class="product__img">${p.image ? `<img src="${p.image}" alt="${name}">` : coatSVG(p)}<span class="labels">${labels}</span></div>
+      <div class="product__media"><div class="product__img">${p.image ? `<img src="${esc(p.image)}" alt="${name}">` : coatSVG(p)}<span class="labels">${labels}</span></div>${thumbs}</div>
       <div class="product__info">
         <h3 class="product__name">${name}</h3>
         <div class="card__sku">${t('sku')} ${p.sku}</div>
@@ -449,6 +449,11 @@
         <p class="stock-note">${t('stockNote')}</p>
       </div>`;
   }
+  $('#productView').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-img]'); if (!b) return;
+    $('.product__img img', $('#productView')).src = b.dataset.img;
+    $$('.product__thumbs button', $('#productView')).forEach((x) => x.classList.toggle('on', x === b));
+  });
   function openProduct(p) { curProduct = p; renderProduct(p); open($('#productModal')); $('#productModal .modal__box').scrollTop = 0; }
   $$('.js-fav-toggle').forEach((b) => b.addEventListener('click', () => { onlyFavs = !onlyFavs; resetPage(); closeAll(); render(); scrollToList(); }));
   document.addEventListener('click', (e) => {

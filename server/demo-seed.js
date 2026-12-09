@@ -1,21 +1,11 @@
+'use strict';
 // ============================================================
-//  КАТАЛОГ. Сейчас — ДЕМО-товары для макета.
-//  ВНИМАНИЕ: фото в img/products/ сгенерированы ИИ (Figma AI) и НЕ являются
-//  товарами салона. Перед запуском заменить реальным каталогом и фото.
-//
-//  Реальный каталог: замените генератор массивом объектов вида
-//  {
-//    id: 196818, sku: '196818', name: 'Шуба из меха норки',
-//    type: 'Шуба', fur: 'Норка', trim: 'Без отделки', collar: 'Капюшон',
-//    nameKz: 'Тон · норка', nameEn: 'Mink coat',
-//    color: 'Чёрный', length: 90, price: 1150000, oldPrice: 1440000,   // цены в тенге
-//    isNew: true, popularity: 87, image: 'img/products/196818.jpg'
-//  }
+//  ДЕМО-КАТАЛОГ: им заполняется пустое хранилище при первом запуске
+//  (если не задано SEED_DEMO=0). Дальше товары живут в админке.
+//  ВНИМАНИЕ: фото в public/img/products/ сгенерированы ИИ (Figma AI) и НЕ являются
+//  товарами салона — после загрузки реального каталога удалите демо в админке.
 // ============================================================
-(function () {
-  const COLORS = {
-    'Чёрный': '#1d1b1a', 'Коричневый': '#5a3a26', 'Бежевый': '#cdb391', 'Серый': '#8d8d8f', 'Рыжий': '#c9844a',
-  };
+module.exports = function demoProducts(COLORS) {
 
   // одно фото = один «шаблон» модели; характеристики совпадают с картинкой
   const T = [
@@ -65,14 +55,14 @@
         id, sku: String(id),
         name: `${tp.name[0]} «${model}»`, nameKz: `${tp.name[1]} «${model}»`, nameEn: `${tp.name[2]} “${MODELS_EN[model] || model}”`,
         type: tp.type, fur: tp.fur, trim: tp.trim, collar: tp.collar,
-        color: tp.color, colorHex: COLORS[tp.color], trimHex: null,
+        color: tp.color, colorHex: COLORS[tp.color] || null,
         length: tp.len + Math.round((rnd() - 0.5) * 8),
         price, oldPrice: discount ? oldPrice : null, discount,
         isNew: rnd() < 0.35, popularity: Math.round(rnd() * 100),
-        image: `img/products/${tp.img}.jpg`,
+        images: [`img/products/${tp.img}.jpg`], hidden: false,
       });
     }
   });
 
-  window.CATALOG = { products: list, COLORS };
-})();
+  return list;
+};
