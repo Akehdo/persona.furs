@@ -90,7 +90,7 @@
 
       <div class="grid2">
         <label class="field"><span>Артикул *</span><input name="sku" required maxlength="40"></label>
-        <label class="field"><span>Категория</span><input name="type" list="dl-type" maxlength="60"></label>
+        <label class="field"><span>Категория</span><select data-pick="type"></select><input name="type" maxlength="60" placeholder="Впишите своё значение" hidden></label>
       </div>
       <label class="field"><span>Название *</span><input name="name" required maxlength="200" placeholder="Шуба из норки «Милана»"></label>
       <details class="more">
@@ -110,11 +110,11 @@
       </fieldset>
 
       <div class="grid3">
-        <label class="field"><span>Мех</span><input name="fur" list="dl-fur" maxlength="60"></label>
-        <label class="field"><span>Цвет</span><input name="color" list="dl-color" maxlength="60"></label>
+        <label class="field"><span>Мех</span><select data-pick="fur"></select><input name="fur" maxlength="60" placeholder="Впишите своё значение" hidden></label>
+        <label class="field"><span>Цвет</span><select data-pick="color"></select><input name="color" maxlength="60" placeholder="Впишите своё значение" hidden></label>
         <label class="field"><span>Длина, см</span><input name="length" inputmode="numeric"></label>
-        <label class="field"><span>Отделка</span><input name="trim" list="dl-trim" maxlength="60"></label>
-        <label class="field"><span>Воротник</span><input name="collar" list="dl-collar" maxlength="60"></label>
+        <label class="field"><span>Отделка</span><select data-pick="trim"></select><input name="trim" maxlength="60" placeholder="Впишите своё значение" hidden></label>
+        <label class="field"><span>Воротник</span><select data-pick="collar"></select><input name="collar" maxlength="60" placeholder="Впишите своё значение" hidden></label>
         <label class="field"><span>Приоритет 0–100</span><input name="popularity" inputmode="numeric" placeholder="50"></label>
       </div>
       <p class="hint">Приоритет — порядок в сортировке «Популярные»: чем больше, тем выше.</p>
@@ -136,7 +136,6 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<datalist id="dl-type"></datalist><datalist id="dl-fur"></datalist><datalist id="dl-color"></datalist><datalist id="dl-trim"></datalist><datalist id="dl-collar"></datalist>
 
 <script src="/config.js"></script>
 <script src="admin.js"></script>

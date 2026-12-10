@@ -143,18 +143,31 @@
     collar: ['Капюшон', 'Стойка', 'Английский', 'Шалька', 'Без воротника'],
     color: Object.keys(B.colors || {}),
   };
-  function fillLists() {
-    Object.keys(DEFAULTS).forEach((k) => {
-      const vals = [...new Set([...DEFAULTS[k], ...products.map((p) => p[k]).filter(Boolean)])];
-      $('#dl-' + k).innerHTML = vals.map((v) => `<option value="${esc(v)}">`).join('');
-    });
-  }
 
   /* ---------- форма товара ---------- */
   const dlg = $('#editDlg'), form = $('#editForm');
   let editing = null, photos = [];
   const FIELDS = ['sku', 'name', 'nameKz', 'nameEn', 'type', 'fur', 'trim', 'collar', 'color', 'length', 'price', 'oldPrice', 'popularity'];
   const F = (k) => form.elements.namedItem(k);
+  // выпадающие списки: стандартные значения + то, что уже есть в каталоге; «Другое…» открывает поле для своего значения.
+  // Само значение хранится в скрытом поле с тем же name — его и отправляет форма.
+  const PICKS = Object.keys(DEFAULTS), CUSTOM = '__custom';
+  const pick = (k) => $(`[data-pick="${k}"]`);
+  function fillLists() {
+    PICKS.forEach((k) => {
+      const vals = [...new Set([...DEFAULTS[k], ...products.map((p) => p[k]).filter(Boolean)])];
+      pick(k).innerHTML = '<option value="">— не указано —</option>' +
+        vals.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('') +
+        `<option value="${CUSTOM}">Другое…</option>`;
+      syncPick(k);
+    });
+  }
+  function syncPick(k) {
+    const sel = pick(k), inp = F(k), v = inp.value.trim();
+    const known = !!v && [...sel.options].some((o) => o.value === v && o.value !== CUSTOM);
+    sel.value = !v ? '' : known ? v : CUSTOM;
+    inp.hidden = !v || known;
+  }
   const fmt = (n) => (n == null || n === '' ? '' : Number(n).toLocaleString('ru-RU'));
 
   function openEdit(p) {
@@ -163,6 +176,7 @@
     $('#editTitle').textContent = p ? `Товар · арт. ${p.sku}` : 'Новый товар';
     $('#delOne').hidden = !p; $('#editErr').hidden = true;
     FIELDS.forEach((k) => { F(k).value = p ? (['price', 'oldPrice'].includes(k) ? fmt(p[k]) : p[k] ?? '') : ''; });
+    PICKS.forEach(syncPick);
     F('isNew').checked = !!(p && p.isNew);
     F('hidden').checked = !!(p && p.hidden);
     form.querySelector('details.more').open = !!(p && (p.nameKz || p.nameEn));
@@ -172,6 +186,12 @@
     if (!p) setTimeout(() => F('sku').focus(), 30);
   }
   $('#addBtn').addEventListener('click', () => openEdit(null));
+  form.addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-pick]'); if (!sel) return;
+    const inp = F(sel.dataset.pick);
+    if (sel.value === CUSTOM) { inp.value = ''; inp.hidden = false; inp.focus(); }
+    else { inp.value = sel.value; inp.hidden = true; }
+  });
   $$('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
   $('#delOne').addEventListener('click', async () => { if (editing && (await removeIds([editing.id]))) dlg.close(); });
 
