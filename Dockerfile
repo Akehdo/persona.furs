@@ -16,8 +16,9 @@ COPY public ./public
 
 # каталог и фото (если не задан S3_BUCKET). Папка принадлежит пользователю node,
 # поэтому новый docker volume на /data тоже будет доступен ему на запись.
+# Инструкции VOLUME здесь нет намеренно: Railway её не принимает (у него свои Volume),
+# а локально том pf-data подключает docker-compose.yml.
 RUN mkdir -p /data && chown node:node /data
-VOLUME /data
 
 USER node
 EXPOSE 5173
