@@ -7,7 +7,9 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server/index.js",
-    "dev": "node --env-file-if-exists=.env --watch server/index.js"
+    "dev": "node --env-file-if-exists=.env --watch server/index.js",
+    "docker": "docker compose up --build",
+    "docker:down": "docker compose down"
   },
   "engines": {
     "node": ">=20.12"

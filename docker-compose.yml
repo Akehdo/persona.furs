@@ -1,0 +1,21 @@
+# Локальный запуск: docker compose up --build  →  http://localhost:5173 (админка — /admin)
+# Логин и пароль админки берутся из .env (образец — .env.example).
+services:
+  app:
+    build: .
+    image: persona-furs:local
+    init: true                              # корректно передаёт Ctrl+C / docker stop серверу
+    ports:
+      - "${APP_PORT:-5173}:5173"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "5173"
+      DATA_DIR: /data
+    volumes:
+      - pf-data:/data                       # каталог и фото переживают пересборку и перезапуск
+    restart: unless-stopped
+
+volumes:
+  pf-data:

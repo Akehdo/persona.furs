@@ -56,7 +56,14 @@ function diskStorage() {
   const dir = path.resolve(process.env.DATA_DIR || path.join(__dirname, '..', 'data'));
   const file = path.join(dir, 'products.json');
   const imgDir = path.join(dir, 'uploads');
-  fss.mkdirSync(imgDir, { recursive: true });
+  try {
+    fss.mkdirSync(imgDir, { recursive: true });
+    fss.accessSync(dir, fss.constants.W_OK);
+  } catch (e) {
+    console.error(`Нет доступа на запись в ${dir}: ${e.message}`);
+    console.error('На Railway с подключённым Volume задайте переменную RAILWAY_RUN_UID=0 (Volume монтируется от root).');
+    process.exit(1);
+  }
   return {
     kind: `disk (${dir})`,
     async readCatalog() {

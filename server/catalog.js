@@ -90,6 +90,7 @@ async function dropUnused(urls) {
 module.exports = {
   BadInput,
   load,
+  flush: () => queue,                       // дождаться незаконченных записей (при остановке сервера)
   all: () => products,
   visible: () => products.filter((p) => !p.hidden),
   async create(input) {

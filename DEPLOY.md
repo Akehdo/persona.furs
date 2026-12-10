@@ -1,31 +1,52 @@
-# PERSONA FURS — запуск и деплой на Railway
+# PERSONA FURS — запуск и деплой
 
 Один Node-сервер (`server/`) отдаёт сайт (`public/`), API каталога и админку `/admin`.
-Каталог хранится в `products.json`, фото — отдельными файлами: на диске (Railway Volume) или в S3 (Railway Bucket).
+Каталог хранится в `products.json`, фото — отдельными файлами: на диске (`/data`) или в S3 (Railway Bucket).
+Локально и на Railway работает **один и тот же Docker-образ** из `Dockerfile`.
 
-## Локально
+## Локально через Docker
+Нужен Docker Desktop.
+```
+cp .env.example .env        # задать ADMIN_PASSWORD и SESSION_SECRET
+docker compose up --build   # http://localhost:5173, админка — http://localhost:5173/admin
+```
+- Остановить — `Ctrl+C` или `docker compose down`. Каталог и фото лежат в docker volume `pf-data` и переживают перезапуск и пересборку.
+- Стереть локальные данные (каталог снова заполнится демо): `docker compose down -v`.
+- Другой порт: `APP_PORT=8080 docker compose up` или строка `APP_PORT=8080` в `.env`.
+- Логи: `docker compose logs -f`.
+
+При первом запуске пустой каталог заполняется демо-товарами (отключается через `SEED_DEMO=0` в `.env`).
+
+### Без Docker (для разработки)
 ```
 npm install
-cp .env.example .env      # задать ADMIN_PASSWORD и SESSION_SECRET
-npm run dev               # http://localhost:5173, админка — http://localhost:5173/admin
+npm run dev                 # перезапускается при правке server/, данные — в папке data/
 ```
-При первом запуске пустой каталог заполняется демо-товарами (отключается через `SEED_DEMO=0`). Данные лежат в `data/`, эта папка не попадает в git.
 
-## Railway
-1. **New Project → Deploy from GitHub repo** → этот репозиторий. Railway сам поймёт, что это Node, и запустит `npm start` (см. `railway.json`, healthcheck `/api/health`).
+## Прод на Railway
+Railway собирает тот же `Dockerfile` (это задано в `railway.json`) и проверяет `/api/health` перед переключением трафика.
+
+1. **New Project → Deploy from GitHub repo** → `BIG-PRODAST/persona.furs`, ветка `main`. Каждый push в `main` = новый деплой.
 2. **Variables** сервиса:
    | Переменная | Значение |
    |---|---|
    | `ADMIN_LOGIN` | логин админки, например `admin` |
-   | `ADMIN_PASSWORD` | длинный пароль (12+ символов). После смены пароля все старые входы сбрасываются |
-   | `SESSION_SECRET` | случайная строка от 32 символов (Railway: *Generate*) |
+   | `ADMIN_PASSWORD` | длинный пароль (12+ символов). После смены все старые входы сбрасываются |
+   | `SESSION_SECRET` | случайная строка от 32 символов (кнопка *Generate*) |
    | `SEED_DEMO` | `0`, если нужен пустой каталог вместо демо |
-3. **Где хранить данные** — выберите один вариант:
-   - **Volume (проще всего):** *Add Volume* к сервису, mount path `/data`, переменная `DATA_DIR=/data`. Каталог и фото лежат на диске сервиса.
-   - **Bucket (S3):** создайте Bucket в проекте и перенесите ключи из его вкладки *Credentials* в переменные сервиса: `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`. Если бакет отвечает ошибкой адреса, поставьте `S3_FORCE_PATH_STYLE=1`. Бакет остаётся приватным: фото отдаёт сервер, браузер кеширует их на год.
 
-   ⚠️ Без Volume и без Bucket всё, что внесли в админке, **пропадёт при следующем деплое**: файловая система контейнера временная.
+   `PORT` задавать не нужно — Railway подставляет его сам.
+3. **Где хранить данные** — один из вариантов:
+   - **Volume (проще):** правый клик по сервису → *Attach Volume*, mount path **`/data`**, и переменная **`RAILWAY_RUN_UID=0`**: Volume монтируется от root, а без неё сервер не сможет писать и при старте напишет об этом в логах.
+   - **Bucket (S3):** создайте Bucket в проекте и перенесите ключи из его вкладки *Credentials* в переменные сервиса: `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`. Если бакет отвечает ошибкой адреса, поставьте `S3_FORCE_PATH_STYLE=1`. Volume тогда не нужен. Бакет остаётся приватным: фото отдаёт сервер, браузер кеширует их на год.
+
+   ⚠️ Без Volume и без Bucket всё, что внесли в админке, **пропадёт при следующем деплое**.
 4. **Settings → Networking → Generate Domain**, или подключите свой домен `.kz` (*Custom Domain*, CNAME у регистратора).
+
+При деплое Railway шлёт серверу SIGTERM: он перестаёт принимать запросы и дописывает каталог, данные не теряются.
+
+## Netlify (статическое демо)
+`netlify.toml` собирает витрину из `public/` с фиксированным демо-каталогом. Админки там нет, правки из админки на Netlify не видны.
 
 ## Админка
 - `/admin`: вход по логину и паролю. 8 неверных попыток подряд блокируют вход с этого IP на 15 минут. Сессия живёт 7 дней.

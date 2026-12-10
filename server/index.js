@@ -76,10 +76,26 @@ app.use((err, req, res, next) => {                           // eslint-disable-l
 
 const PORT = process.env.PORT || 5173;
 catalog.load().then((state) => {
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`PERSONA FURS: http://localhost:${PORT}  (админка: /admin)`);
     console.log(`Хранилище: ${storage.kind}; каталог: ${state}, товаров: ${catalog.all().length}`);
     if (!auth.enabled) console.warn('ADMIN_PASSWORD не задан — вход в админку выключен');
     if (!process.env.SESSION_SECRET) console.warn('SESSION_SECRET не задан — после перезапуска придётся войти заново');
   });
-}).catch((e) => { console.error('Не удалось загрузить каталог:', e); process.exit(1); });
+  // docker stop / деплой на Railway шлют SIGTERM: перестаём принимать запросы и дописываем каталог
+  let stopping = false;
+  const stop = async (sig) => {
+    if (stopping) return;
+    stopping = true;
+    console.log(`${sig}: останавливаюсь…`);
+    server.close();
+    setTimeout(() => process.exit(0), 8000).unref();
+    try { await catalog.flush(); } catch (e) { console.error('Не удалось дописать каталог:', e); }
+    process.exit(0);
+  };
+  process.on('SIGTERM', () => stop('SIGTERM'));
+  process.on('SIGINT', () => stop('SIGINT'));
+}).catch((e) => {
+  console.error('Не удалось загрузить каталог:', e);
+  process.exit(1);
+});
