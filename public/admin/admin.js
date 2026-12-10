@@ -147,6 +147,7 @@
   /* ---------- форма товара ---------- */
   const dlg = $('#editDlg'), form = $('#editForm');
   let editing = null, photos = [];
+  let fresh = new Set();                    // фото, загруженные в этой форме: что не попадёт в товар, сервер удалит при закрытии
   const FIELDS = ['sku', 'name', 'nameKz', 'nameEn', 'type', 'fur', 'trim', 'collar', 'color', 'length', 'price', 'oldPrice', 'popularity'];
   const F = (k) => form.elements.namedItem(k);
   // выпадающие списки: стандартные значения + то, что уже есть в каталоге; «Другое…» открывает поле для своего значения.
@@ -181,11 +182,16 @@
     F('hidden').checked = !!(p && p.hidden);
     form.querySelector('details.more').open = !!(p && (p.nameKz || p.nameEn));
     photos = p ? p.images.map((url) => ({ url })) : [];
+    fresh = new Set();
     renderPhotos(); renderPreview();
     dlg.showModal();
     if (!p) setTimeout(() => F('sku').focus(), 30);
   }
   $('#addBtn').addEventListener('click', () => openEdit(null));
+  dlg.addEventListener('close', () => {
+    const urls = [...fresh]; fresh = new Set();
+    if (urls.length) api('/api/admin/uploads/discard', { json: { urls } }).catch(() => {});
+  });
   form.addEventListener('change', (e) => {
     const sel = e.target.closest('[data-pick]'); if (!sel) return;
     const inp = F(sel.dataset.pick);
@@ -211,44 +217,141 @@
     F(k).addEventListener('blur', (e) => { const n = digits(e.target.value); e.target.value = fmt(n); });
   });
 
-  // фото: уменьшаем в браузере до 1600 px (JPEG) — так быстрее грузится и сайт, и загрузка
-  async function shrink(file) {
-    let bmp;
-    try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { return file; }
-    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-    if (k === 1 && file.type === 'image/jpeg' && file.size < 1.2e6) return file;
-    const c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-    ctx.drawImage(bmp, 0, 0, c.width, c.height);
-    return new Promise((res) => c.toBlob((b) => res(b || file), 'image/jpeg', 0.86));
+  /* ---------- фото: кадр 3:4 под карточки сайта ---------- */
+  // Кадр считаем в условных единицах 300×400; на выходе — JPEG 1200×1600.
+  // st.s — масштаб (пиксель фото → единица кадра), st.x / st.y — где в кадре левый верхний угол фото.
+  const FW = 300, FH = 400, OUT_W = 1200, OUT_H = 1600, BG = '#ece9e4';   // BG — фон карточек на сайте
+  const fullCover = (bmp) => { const s = Math.max(FW / bmp.width, FH / bmp.height); return { s, x: (FW - bmp.width * s) / 2, y: (FH - bmp.height * s) / 2 }; };
+  async function loadBitmap(source) {
+    if (typeof source !== 'string') return createImageBitmap(source, { imageOrientation: 'from-image' });
+    const img = new Image(); img.src = source; await img.decode();
+    return createImageBitmap(img);
+  }
+  function paint(ctx, bmp, st) {
+    ctx.fillStyle = BG; ctx.fillRect(0, 0, FW, FH);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, st.x, st.y, bmp.width * st.s, bmp.height * st.s);
+  }
+  function exportCrop(bmp, st) {
+    const c = document.createElement('canvas'); c.width = OUT_W; c.height = OUT_H;
+    const ctx = c.getContext('2d'); ctx.scale(OUT_W / FW, OUT_H / FH);
+    paint(ctx, bmp, st);
+    return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Не удалось обработать фото'))), 'image/jpeg', 0.88));
+  }
+
+  const cropDlg = $('#cropDlg'), cv = $('#cropCanvas'), zoom = $('#cropZoom');
+  let crop = null, drag = null;
+  function clampCrop() {
+    const { bmp, st } = crop, w = bmp.width * st.s, h = bmp.height * st.s;
+    st.x = w >= FW ? Math.min(0, Math.max(FW - w, st.x)) : (FW - w) / 2;    // фото больше кадра — без пустых полос, меньше — по центру
+    st.y = h >= FH ? Math.min(0, Math.max(FH - h, st.y)) : (FH - h) / 2;
+  }
+  function drawCrop() {
+    if (!crop) return;
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const pw = Math.max(1, Math.round(r.width * dpr)), ph = Math.max(1, Math.round(r.height * dpr));
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(pw / FW, 0, 0, ph / FH, 0, 0);
+    paint(ctx, crop.bmp, crop.st);
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = FW / pw;    // сетка третей — 1 физический пиксель
+    ctx.beginPath();
+    [1, 2].forEach((i) => { ctx.moveTo(FW * i / 3, 0); ctx.lineTo(FW * i / 3, FH); ctx.moveTo(0, FH * i / 3); ctx.lineTo(FW, FH * i / 3); });
+    ctx.stroke();
+  }
+  function setZoom(z, cx = FW / 2, cy = FH / 2) {
+    const st = crop.st, s = crop.cover * Math.max(crop.min, Math.min(4, z));
+    st.x = cx - ((cx - st.x) / st.s) * s;                                 // точка под курсором остаётся на месте
+    st.y = cy - ((cy - st.y) / st.s) * s;
+    st.s = s; zoom.value = String(s / crop.cover);
+    clampCrop(); drawCrop();
+  }
+  function cropImage(bmp, label) {
+    return new Promise((resolve) => {
+      const cover = Math.max(FW / bmp.width, FH / bmp.height), contain = Math.min(FW / bmp.width, FH / bmp.height);
+      crop = { bmp, cover, min: contain / cover, st: fullCover(bmp), resolve };
+      zoom.min = String(crop.min); zoom.value = '1';
+      $('#cropLabel').textContent = label || '';
+      cropDlg.showModal();
+      requestAnimationFrame(drawCrop);
+    });
+  }
+  async function finishCrop(ok) {
+    if (!crop) return;
+    const c = crop; crop = null; drag = null;
+    let blob = null;
+    if (ok) { try { blob = await exportCrop(c.bmp, c.st); } catch (err) { fail(err); } }
+    if (cropDlg.open) cropDlg.close();
+    c.resolve(blob);
+  }
+  cv.addEventListener('pointerdown', (e) => { if (!crop) return; cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY }; });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drag || !crop) return;
+    const k = FW / cv.getBoundingClientRect().width;
+    crop.st.x += (e.clientX - drag.x) * k; crop.st.y += (e.clientY - drag.y) * k;
+    drag = { x: e.clientX, y: e.clientY };
+    clampCrop(); drawCrop();
+  });
+  ['pointerup', 'pointercancel'].forEach((t) => cv.addEventListener(t, () => (drag = null)));
+  cv.addEventListener('wheel', (e) => {
+    if (!crop) return;
+    e.preventDefault();
+    const r = cv.getBoundingClientRect();
+    setZoom((crop.st.s / crop.cover) * Math.exp(-e.deltaY * 0.0015), (e.clientX - r.left) * FW / r.width, (e.clientY - r.top) * FH / r.height);
+  }, { passive: false });
+  zoom.addEventListener('input', () => crop && setZoom(+zoom.value));
+  $('#cropFill').addEventListener('click', () => crop && setZoom(1));
+  $('#cropFit').addEventListener('click', () => crop && setZoom(crop.min));
+  $('#cropOk').addEventListener('click', () => finishCrop(true));
+  $('#cropSkip').addEventListener('click', () => finishCrop(false));
+  $('#cropX').addEventListener('click', () => finishCrop(false));
+  cropDlg.addEventListener('close', () => finishCrop(false));              // Esc
+  window.addEventListener('resize', drawCrop);
+
+  // загрузка: фото ровно 3:4 проходят без окна, остальные — через кадрирование
+  async function upload(blob, slot) {
+    const item = slot || {};
+    if (!slot) photos.push(item);
+    item.loading = true; renderPhotos();
+    try {
+      const r = await api('/api/admin/upload', { body: blob, headers: { 'Content-Type': 'image/jpeg' } });
+      item.url = r.url; fresh.add(r.url);
+    } catch (err) { if (!slot) item.failed = true; fail(err); }
+    item.loading = false;
+    photos = photos.filter((x) => !x.failed); renderPhotos();
   }
   async function addFiles(files) {
     const list = [...files].filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
     if (!list.length) { toast('Нужны картинки JPG, PNG или WebP', true); return; }
-    const items = list.map(() => ({ loading: true }));
-    photos.push(...items); renderPhotos();
-    await Promise.all(list.map(async (f, i) => {
-      try {
-        const blob = await shrink(f);
-        const r = await api('/api/admin/upload', { body: blob, headers: { 'Content-Type': blob.type || f.type } });
-        items[i].url = r.url;
-      } catch (err) { items[i].failed = true; fail(err); }
-      items[i].loading = false;
-      photos = photos.filter((x) => !x.failed); renderPhotos();
-    }));
+    for (let i = 0; i < list.length; i++) {
+      let bmp;
+      try { bmp = await loadBitmap(list[i]); } catch { toast(`Не удалось открыть «${list[i].name}»`, true); continue; }
+      const exact = Math.abs(bmp.width / bmp.height - 0.75) < 0.01;
+      const blob = exact
+        ? await exportCrop(bmp, fullCover(bmp)).catch((err) => { fail(err); return null; })
+        : await cropImage(bmp, list.length > 1 ? `· фото ${i + 1} из ${list.length}` : '');
+      if (blob) upload(blob);                                              // не ждём: следующее фото можно кадрировать, пока это грузится
+    }
+  }
+  async function recrop(i) {
+    const ph = photos[i]; if (!ph || !ph.url) return;
+    try {
+      const blob = await cropImage(await loadBitmap(src(ph.url)), '· перекадрировать');
+      if (blob) upload(blob, ph);
+    } catch (err) { fail(err); }
   }
   function renderPhotos() {
     $('#photos').innerHTML = photos.map((ph, i) => ph.loading
       ? '<div class="ph ph--loading"></div>'
       : `<div class="ph${i === 0 ? ' ph--main' : ''}"><img src="${esc(src(ph.url))}" alt="">${i === 0 ? '<span class="ph__badge">Главное</span>' : ''}
           <div class="ph__tools"><button type="button" data-mv="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Левее">←</button>
-          <button type="button" data-rm="${i}" aria-label="Убрать фото">✕</button>
+          <button type="button" data-crop="${i}" aria-label="Изменить кадр" title="Изменить кадр">✂</button>
+          <button type="button" data-rm="${i}" aria-label="Убрать фото" title="Убрать фото">✕</button>
           <button type="button" data-mv="${i}" data-d="1" ${i === photos.length - 1 ? 'disabled' : ''} aria-label="Правее">→</button></div></div>`).join('');
   }
   $('#photos').addEventListener('click', (e) => {
-    const mv = e.target.closest('[data-mv]'), rm = e.target.closest('[data-rm]');
+    const mv = e.target.closest('[data-mv]'), rm = e.target.closest('[data-rm]'), cr = e.target.closest('[data-crop]');
+    if (cr) { recrop(+cr.dataset.crop); return; }
     if (mv) { const i = +mv.dataset.mv, j = i + +mv.dataset.d; [photos[i], photos[j]] = [photos[j], photos[i]]; renderPhotos(); }
     if (rm) { photos.splice(+rm.dataset.rm, 1); renderPhotos(); }
   });

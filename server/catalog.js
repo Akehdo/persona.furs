@@ -91,6 +91,7 @@ module.exports = {
   BadInput,
   load,
   flush: () => queue,                       // дождаться незаконченных записей (при остановке сервера)
+  dropUnused,
   all: () => products,
   visible: () => products.filter((p) => !p.hidden),
   async create(input) {

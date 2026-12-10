@@ -84,7 +84,7 @@
         <div class="photos__grid" id="photos"></div>
         <label class="photos__add" id="dropZone">
           <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
-          <b>+ Добавить фото</b><span>JPG, PNG или WebP · можно перетащить сюда · первое фото — главное</span>
+          <b>+ Добавить фото</b><span>JPG, PNG или WebP · можно перетащить сюда · фото приводится к формату сайта 3:4, кадр выбираете сами · первое фото — главное</span>
         </label>
       </div>
 
@@ -132,6 +132,23 @@
       <button class="btn btn--dark" id="saveBtn">Сохранить</button>
     </footer>
   </form>
+</dialog>
+
+<!-- ============ кадрирование фото ============ -->
+<dialog class="dlg dlg--crop" id="cropDlg">
+  <div class="dlg__form">
+    <header class="dlg__head"><h2>Кадр для сайта <small id="cropLabel"></small></h2><button type="button" class="x" id="cropX" aria-label="Пропустить фото">✕</button></header>
+    <div class="dlg__body">
+      <p class="hint crop__hint">Формат как у карточки на сайте — 3:4. Перетащите фото, чтобы выбрать кадр; масштаб — ползунком или колесом мыши.</p>
+      <canvas id="cropCanvas" class="crop__stage" aria-label="Кадр 3:4"></canvas>
+      <label class="crop__zoom"><span aria-hidden="true">−</span><input type="range" id="cropZoom" min="0.5" max="4" step="0.01" value="1" aria-label="Масштаб"><span aria-hidden="true">+</span></label>
+      <div class="crop__modes">
+        <button type="button" class="btn btn--outline" id="cropFill">Заполнить кадр</button>
+        <button type="button" class="btn btn--outline" id="cropFit">Вписать целиком</button>
+      </div>
+    </div>
+    <footer class="dlg__foot"><button type="button" class="link" id="cropSkip">Пропустить фото</button><span class="sp"></span><button type="button" class="btn btn--dark" id="cropOk">Готово</button></footer>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" hidden></div>

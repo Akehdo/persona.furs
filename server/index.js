@@ -59,6 +59,13 @@ admin.post('/upload', express.raw({ type: ['image/jpeg', 'image/png', 'image/web
   await storage.putImage(key, buf);
   res.status(201).json({ url: '/uploads/' + key });
 }));
+// фото, загруженные в форму, но не попавшие в товар (отмена, перекадрирование): удаляются, только если на них никто не ссылается
+admin.post('/uploads/discard', json, wrap(async (req, res) => {
+  const urls = (Array.isArray(req.body.urls) ? req.body.urls : [])
+    .filter((u) => typeof u === 'string' && u.startsWith('/uploads/') && storage.KEY_RE.test(u.slice('/uploads/'.length)));
+  await catalog.dropUnused(urls.slice(0, 100));
+  res.json({ ok: true });
+}));
 app.use('/api/admin', admin);
 
 /* ---------- статика: сайт и админка ---------- */

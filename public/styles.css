@@ -124,7 +124,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .product__thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
 .product__thumbs button { flex: 0 0 64px; aspect-ratio: 3 / 4; padding: 0; border: 1px solid transparent; border-radius: 4px; overflow: hidden; background: var(--card-bg); cursor: pointer; opacity: .7; }
 .product__thumbs button.on { border-color: #1a1a1a; opacity: 1; }
-.product__thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }.product__thumbs button { flex: 0 0 64px; aspect-ratio: 3 / 4; padding: 0; border: 1px solid transparent; border-radius: 4px; overflow: hidden; background: var(--card-bg); cursor: pointer; opacity: .7; }.product__thumbs button.on { border-color: #1a1a1a; opacity: 1; }.product__thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.product__thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .modal__box .product__name { margin: 0 0 4px; padding-right: 36px; font: 600 20px/1.3 var(--font-head); }
 .product__prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 14px 0 4px; }
 .product__price { font: 700 24px var(--font); }
