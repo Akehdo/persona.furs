@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>PERSONA FURS — инструкция по админке каталога</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  :root { --ink: #1a1a1a; --muted: #6f6a63; --line: #e4dfd8; --bg: #f6f3ef; --gold: #b0894a; --red: #b3261e; --green: #2e6b3a; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 10.5pt/1.55 "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; line-height: 1.25; }
+  h2 { font-size: 19pt; margin: 0 0 4mm; padding-top: 2mm; break-after: avoid; }
+  h2 .n { display: inline-block; min-width: 9mm; color: var(--gold); }
+  h3 { font-size: 12.5pt; margin: 6mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 3mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1.2mm; }
+  b { font-weight: 600; }
+  .section { break-before: page; }
+  .ui { display: inline-block; padding: 0 2mm; border: 1px solid var(--line); border-radius: 1.2mm; background: var(--bg); font-size: 9.5pt; white-space: nowrap; }
+  .ui--dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+  figure { margin: 3mm 0 5mm; break-inside: avoid; }
+  figure img { display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 2mm; }
+  figcaption { margin-top: 1.5mm; font-size: 9pt; color: var(--muted); }
+  .center img { margin: 0 auto; }
+  .row { display: flex; gap: 6mm; align-items: flex-start; }
+  .row > * { flex: 1; min-width: 0; }
+  .note { margin: 4mm 0; padding: 3mm 4mm; border-left: 1mm solid var(--gold); background: var(--bg); border-radius: 0 2mm 2mm 0; break-inside: avoid; }
+  .note--warn { border-left-color: var(--red); }
+  .note b:first-child { display: block; margin-bottom: 1mm; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.8pt; break-inside: avoid; }
+  th, td { padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--bg); font-weight: 600; }
+  td:first-child { font-weight: 600; }
+  .nw td:first-child { white-space: nowrap; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 2.5mm; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--ink); color: #fff; font-size: 8.5pt; font-weight: 600; text-align: center; line-height: 6mm; }
+
+  /* обложка */
+  .cover { height: 262mm; padding: 26mm 18mm 16mm; border-radius: 3mm; display: flex; flex-direction: column; background: #151413; color: #f3eee6; }
+  .cover img { width: 30mm; height: 30mm; border-radius: 50%; }
+  .cover .brand { margin-top: 9mm; letter-spacing: .32em; font-size: 11pt; color: var(--gold); }
+  .cover h1 { margin: 6mm 0 0; font-size: 34pt; font-weight: 500; }
+  .cover .sub { margin-top: 5mm; max-width: 140mm; font-size: 12.5pt; color: #c9c1b5; }
+  .cover .toc { margin-top: auto; columns: 2; column-gap: 12mm; font-size: 10.5pt; color: #d8d1c5; }
+  .cover .toc div { padding: 1.6mm 0; border-bottom: 1px solid #34302b; break-inside: avoid; }
+  .cover .toc span { color: var(--gold); display: inline-block; width: 8mm; }
+  .cover .foot { margin-top: 10mm; font-size: 9pt; color: #8a8378; }
+</style>
+</head>
+<body>
+
+<!-- ============ обложка ============ -->
+<div class="cover">
+  <img src="../../public/img/logo.png" alt="">
+  <div class="brand">PERSONA FURS</div>
+  <h1>Как вести каталог<br>на сайте</h1>
+  <div class="sub">Инструкция по админке: вход, добавление и изменение товаров, цены и скидки, фотографии.</div>
+  <div class="toc">
+    <div><span>1</span>Вход в админку</div>
+    <div><span>2</span>Список товаров</div>
+    <div><span>3</span>Действия сразу с несколькими</div>
+    <div><span>4</span>Добавить или изменить товар</div>
+    <div><span>5</span>Цена и скидка</div>
+    <div><span>6</span>Фотографии</div>
+    <div><span>7</span>Как товар выглядит на сайте</div>
+    <div><span>8</span>Частые вопросы</div>
+  </div>
+  <div class="foot">Админка работает в любом современном браузере — на компьютере, планшете и телефоне.</div>
+</div>
+
+<!-- ============ 1. вход ============ -->
+<div class="section">
+  <h2><span class="n">1</span>Вход в админку</h2>
+  <p>Админка открывается по адресу сайта с добавкой <b>/admin</b> в конце — например, <b>адрес-сайта/admin</b>. Сохраните эту страницу в закладки.</p>
+  <div class="row">
+    <div>
+      <ol class="steps">
+        <li>Откройте страницу админки.</li>
+        <li>Введите <b>логин</b> и <b>пароль</b> — их выдаёт разработчик.</li>
+        <li>Нажмите <span class="ui ui--dark">Войти</span>.</li>
+      </ol>
+      <p>Браузер запомнит вход на <b>7 дней</b>, потом попросит пароль ещё раз.</p>
+      <p>Чтобы выйти — например, на чужом компьютере, — нажмите <span class="ui">Выйти</span> в правом верхнем углу.</p>
+      <div class="note"><b>Неверный пароль</b>После 8 неудачных попыток вход блокируется на 15 минут — это защита от подбора пароля. Подождите и попробуйте снова.</div>
+      <div class="note note--warn"><b>Пароль никому не передавайте</b>С ним можно изменить или удалить любой товар. Если пароль нужно сменить — напишите разработчику: после смены все старые входы сбросятся.</div>
+    </div>
+    <figure class="center" style="flex:.8"><img src="img/01-login.jpg" alt="" style="width:62mm"><figcaption>Страница входа</figcaption></figure>
+  </div>
+</div>
+
+<!-- ============ 2. список ============ -->
+<div class="section">
+  <h2><span class="n">2</span>Список товаров</h2>
+  <p>После входа открывается список всех товаров каталога. Рядом с заголовком — сколько их всего.</p>
+  <figure class="center"><img src="img/02-list.jpg" alt="" style="width:138mm"><figcaption style="text-align:center">Главный экран админки</figcaption></figure>
+  <table>
+    <tr><th style="width:44mm">Что на экране</th><th>Зачем</th></tr>
+    <tr><td>Поиск</td><td>Найдёт товар по названию или артикулу — просто начните печатать.</td></tr>
+    <tr><td>Все · Со скидкой · Новинки · Скрытые</td><td>Быстрые фильтры: только товары со скидкой, с меткой NEW или спрятанные с сайта.</td></tr>
+    <tr><td>Строка товара</td><td>Нажмите на название или фото — откроется карточка товара для изменения.</td></tr>
+    <tr><td>Переключатель «На сайте»</td><td>Зелёный — товар виден покупателям. Серый — спрятан: на сайте его нет, но в админке он остаётся со всеми данными и фото. Удобно для проданных или временно отсутствующих моделей.</td></tr>
+    <tr><td>✕ в конце строки</td><td>Удалить товар насовсем (админка переспросит).</td></tr>
+    <tr><td><span class="ui ui--dark">+ Добавить товар</span></td><td>Создать новый товар.</td></tr>
+    <tr><td>Открыть сайт ↗</td><td>Посмотреть сайт в новой вкладке.</td></tr>
+  </table>
+  <p>Изменения попадают на сайт сразу после сохранения. Если сайт уже открыт в другой вкладке — обновите её.</p>
+</div>
+
+<!-- ============ 3. массовые ============ -->
+<div class="section">
+  <h2><span class="n">3</span>Действия сразу с несколькими товарами</h2>
+  <p>Отметьте галочками нужные товары слева — сверху появится тёмная панель. Галочка в шапке таблицы выделяет все товары, которые сейчас видны (с учётом поиска и фильтра).</p>
+  <figure><img src="img/03-bulk.jpg" alt=""><figcaption>Панель действий появляется, когда выбран хотя бы один товар</figcaption></figure>
+  <ul>
+    <li><b>Скрыть с сайта / Показать на сайте</b> — например, убрать всю прошлогоднюю коллекцию одним нажатием.</li>
+    <li><b>Удалить</b> — удаляет выбранные товары вместе с их фото, насовсем.</li>
+    <li><b>Снять выделение</b> — убрать все галочки.</li>
+  </ul>
+  <div class="note"><b>Совет</b>Найдите нужную группу через поиск (например, «пуховик»), отметьте галочку в шапке — выделятся все найденные — и примените действие.</div>
+</div>
+
+<!-- ============ 4. форма ============ -->
+<div class="section">
+  <h2><span class="n">4</span>Добавить или изменить товар</h2>
+  <p>Нажмите <span class="ui ui--dark">+ Добавить товар</span> или на строку существующего товара. Откроется карточка:</p>
+  <div class="row">
+    <figure style="flex:0 0 74mm"><img src="img/04-form.jpg" alt=""><figcaption>Карточка товара</figcaption></figure>
+    <div>
+      <table>
+        <tr><th style="width:31mm">Поле</th><th>Что вписать</th></tr>
+        <tr><td>Артикул *</td><td>Номер модели. Показывается покупателю и в заявке.</td></tr>
+        <tr><td>Название *</td><td>Как товар называется на сайте.</td></tr>
+        <tr><td>Казахский, English</td><td>Необязательно. Пусто — на этих языках покажется русское название.</td></tr>
+        <tr><td>Цена *</td><td>Сколько стоит сейчас, в тенге.</td></tr>
+        <tr><td>Старая цена</td><td>Только для скидки — см. раздел 5.</td></tr>
+        <tr><td>Категория, мех, цвет, отделка, воротник</td><td>Выбираются из списка. По ним покупатели фильтруют каталог.</td></tr>
+        <tr><td>Длина, см</td><td>Длина изделия — по ней тоже работает фильтр.</td></tr>
+        <tr><td>Приоритет 0–100</td><td>Чем больше, тем выше товар в сортировке «Популярные».</td></tr>
+        <tr><td>Метка NEW</td><td>Плашка «NEW» на карточке товара.</td></tr>
+        <tr><td>Скрыть с сайта</td><td>Товар сохранится, но покупатели его не увидят.</td></tr>
+      </table>
+      <p>Поля со звёздочкой * обязательны. Цены можно писать с пробелами: «1 250 000».</p>
+      <p>Затем нажмите <span class="ui ui--dark">Сохранить</span>. <span class="ui">Отмена</span> закрывает карточку без изменений.</p>
+    </div>
+  </div>
+  <h3 style="break-before: page; margin-top: 0">Если нужного варианта нет в списке</h3>
+  <p>В каждом списке последний пункт — <b>«Другое…»</b>. Выберите его, и рядом появится поле — впишите своё значение, например новый цвет.</p>
+  <figure><img src="img/07-custom.jpg" alt="" style="width:150mm"><figcaption>Свой вариант цвета через «Другое…»</figcaption></figure>
+  <p>Пункт <b>«— не указано —»</b> оставляет поле пустым: товар просто не попадёт в фильтр по этому признаку.</p>
+</div>
+
+<!-- ============ 5. цена ============ -->
+<div class="section">
+  <h2><span class="n">5</span>Цена и скидка</h2>
+  <p>Скидка оформляется двумя полями: <b>«Цена»</b> — сколько товар стоит сейчас, <b>«Старая цена»</b> — сколько стоил до скидки.</p>
+  <div class="note"><b>Правило зачёркивания</b>Старая цена зачёркивается на сайте <b>только если она больше новой</b>. Процент скидки считается сам. Если старая цена пустая, равна новой или меньше её — зачёркивания и процента не будет, покупатель увидит одну цену.</div>
+  <p>Под полями сразу видно, как цена будет выглядеть на сайте:</p>
+  <div class="row">
+    <figure><img src="img/05-price-sale.jpg" alt=""><figcaption>Старая 210 000 больше новой 168 000 — зачёркнута, скидка −20%</figcaption></figure>
+    <figure><img src="img/06-price-nosale.jpg" alt=""><figcaption>Старая 150 000 меньше новой — не зачёркивается</figcaption></figure>
+  </div>
+  <table>
+    <tr><th>Цена</th><th>Старая цена</th><th>На сайте</th></tr>
+    <tr><td>168 000</td><td>210 000</td><td><b>168 000 ₸</b> <s style="color:#8a847c">210 000 ₸</s> <span style="color:var(--red);font-weight:600">−20%</span></td></tr>
+    <tr><td>260 000</td><td>(пусто)</td><td><b>260 000 ₸</b></td></tr>
+    <tr><td>260 000</td><td>200 000</td><td><b>260 000 ₸</b> — старая меньше новой, не показывается</td></tr>
+  </table>
+  <h3>Как убрать скидку</h3>
+  <p>Перенесите старую цену в поле «Цена» (если товар снова стоит столько же) и очистите поле «Старая цена». Сохраните.</p>
+</div>
+
+<!-- ============ 6. фото ============ -->
+<div class="section">
+  <h2><span class="n">6</span>Фотографии</h2>
+  <p>Нажмите на блок <span class="ui">+ Добавить фото</span> и выберите снимки — можно несколько сразу. На компьютере их можно просто перетащить в этот блок. Подходят JPG, PNG и WebP, в том числе прямо с телефона.</p>
+  <h3>Кадр под формат сайта</h3>
+  <p>Все карточки на сайте вертикальные, в пропорции <b>3:4</b>. Если фото другой формы (например, горизонтальное), откроется окно <b>«Кадр для сайта»</b> — в нём вы выбираете, какая часть снимка попадёт в карточку.</p>
+  <div class="row">
+    <figure style="flex:.75"><img src="img/09-crop.jpg" alt=""><figcaption>Окно выбора кадра</figcaption></figure>
+    <div>
+      <ul>
+        <li><b>Перетащите фото</b> мышью или пальцем, чтобы сдвинуть кадр.</li>
+        <li><b>Ползунок</b> или колесо мыши — приблизить и отдалить.</li>
+        <li><span class="ui">Заполнить кадр</span> — фото занимает всю карточку, лишнее по краям обрезается.</li>
+        <li><span class="ui">Вписать целиком</span> — фото помещается полностью, а пустые места заливаются фоном сайта. Подходит, когда нельзя обрезать края изделия.</li>
+        <li><span class="ui ui--dark">Готово</span> — сохранить кадр и загрузить фото.</li>
+        <li><b>Пропустить фото</b> или ✕ — не загружать этот снимок.</li>
+      </ul>
+      <p>Белые линии делят кадр на трети — по ним удобно ставить изделие по центру.</p>
+      <p>Если выбрано несколько фото, окно откроется для каждого по очереди, в заголовке видно «фото 2 из 3». Снимки ровно 3:4 загружаются сразу, без окна.</p>
+      <figure style="width:42mm"><img src="img/10-crop-fit.jpg" alt=""><figcaption>«Вписать целиком»</figcaption></figure>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3 style="margin-top:0">Порядок и правка фото</h3>
+  <figure><img src="img/08-photos.jpg" alt=""><figcaption>Загруженные фото товара</figcaption></figure>
+  <table>
+    <tr class="nw"><th style="width:30mm">Кнопка</th><th>Что делает</th></tr>
+    <tr><td>← →</td><td>Переставить фото. <b>Первое фото — главное</b>: оно на карточке в каталоге, остальные — в галерее внутри товара.</td></tr>
+    <tr><td>✂</td><td>Изменить кадр уже загруженного фото — откроется то же окно.</td></tr>
+    <tr><td>✕</td><td>Убрать фото из товара.</td></tr>
+  </table>
+  <p>Изменения фото, как и всё остальное, применяются после нажатия <span class="ui ui--dark">Сохранить</span>. Если нажать «Отмена», товар останется с прежними фото, а только что загруженные снимки удалятся сами.</p>
+  <h3>Как снимать, чтобы каталог смотрелся аккуратно</h3>
+  <ul>
+    <li>Снимайте <b>вертикально</b> — тогда кадрировать почти не придётся.</li>
+    <li>Однотонный светлый фон, изделие целиком, без лишних предметов.</li>
+    <li>Хороший дневной свет, без вспышки — мех передаётся честнее.</li>
+    <li>Одинаковое расстояние и ракурс для всех моделей — каталог будет выглядеть единым.</li>
+    <li>2–4 фото на товар: общий вид, спина, детали (воротник, мех вблизи).</li>
+  </ul>
+  <p>Большие фото админка уменьшает сама перед загрузкой — ничего сжимать заранее не нужно.</p>
+</div>
+
+<!-- ============ 7. сайт ============ -->
+<div class="section">
+  <h2><span class="n">7</span>Как товар выглядит на сайте</h2>
+  <p>Вот что увидит покупатель после сохранения: главное фото, название, цена, артикул и рассрочка. Если есть скидка — зачёркнутая старая цена и плашка «выгода».</p>
+  <figure class="center"><img src="img/11-site-cards.jpg" alt="" style="width:120mm"><figcaption>Слева — товар без скидки, справа — со скидкой</figcaption></figure>
+  <ul>
+    <li><b>Метка NEW</b> — плашка «NEW» в углу карточки.</li>
+    <li><b>Скрытые</b> товары на сайте не видны вовсе.</li>
+    <li>Сумма рассрочки считается от текущей цены автоматически.</li>
+    <li>Названия на казахском и английском показываются при переключении языка сайта.</li>
+  </ul>
+</div>
+
+<!-- ============ 8. FAQ ============ -->
+<div class="section">
+  <h2><span class="n">8</span>Частые вопросы</h2>
+  <h3>Сохранил, а на сайте не поменялось</h3>
+  <p>Обновите страницу сайта. Если товара нет совсем — проверьте, не скрыт ли он (фильтр «Скрытые» в админке).</p>
+  <h3>Модель продана — удалять или скрывать?</h3>
+  <p>Лучше <b>скрыть</b>: товар пропадёт с сайта, но останется в админке с фото и описанием. Если модель снова поступит — один переключатель, и она опять на сайте. Удаление стирает товар и его фото безвозвратно.</p>
+  <h3>Можно ли работать с телефона?</h3>
+  <p>Да. Админка подстраивается под экран телефона, фото можно загружать прямо из галереи, кадр выбирается пальцем.</p>
+  <h3>Фото не загружается</h3>
+  <p>Подходят JPG, PNG и WebP. Если снимок в другом формате (например, HEIC с iPhone) — откройте его и сохраните как JPG, или включите на iPhone «Настройки → Камера → Форматы → Наиболее совместимый».</p>
+  <h3>Можно ли работать вдвоём одновременно?</h3>
+  <p>Да, но не правьте <b>один и тот же</b> товар одновременно: сохранится то, что нажали позже.</p>
+  <h3>Забыли пароль</h3>
+  <p>Напишите разработчику — он задаст новый.</p>
+  <div class="note"><b>Нужна помощь?</b>Если что-то работает не так, как описано здесь, сделайте снимок экрана и отправьте разработчику — так проблему найдут быстрее.</div>
+</div>
+
+</body>
+</html>
