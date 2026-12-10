@@ -85,7 +85,7 @@
         <button class="r-del" data-del="${p.id}" aria-label="Удалить" title="Удалить" data-stop>✕</button>
       </div>`).join('');
     $('#empty').hidden = list.length > 0;
-    $('#empty').textContent = products.length ? 'Ничего не найдено' : 'Каталог пуст — добавьте товар или загрузите CSV';
+    $('#empty').textContent = products.length ? 'Ничего не найдено' : 'Каталог пуст — добавьте первый товар';
     const ids = list.map((p) => p.id);
     $('#checkAll').checked = ids.length > 0 && ids.every((id) => selected.has(id));
     $('#bulkBar').hidden = !selected.size;
@@ -257,83 +257,6 @@
       if (editing) replace(p); else { products.push(p); fillLists(); render(); }
       dlg.close(); toast(editing ? 'Сохранено' : 'Товар добавлен');
     } catch (ex) { err.textContent = ex.message; err.hidden = false; }
-    btn.disabled = false;
-  });
-
-  /* ---------- CSV: экспорт и импорт ---------- */
-  const COLS = [['sku', 'Артикул'], ['name', 'Название'], ['nameKz', 'Название (каз)'], ['nameEn', 'Название (англ)'], ['type', 'Категория'],
-    ['fur', 'Мех'], ['trim', 'Отделка'], ['collar', 'Воротник'], ['color', 'Цвет'], ['length', 'Длина, см'], ['price', 'Цена'],
-    ['oldPrice', 'Старая цена'], ['isNew', 'Новинка'], ['hidden', 'Скрыт'], ['popularity', 'Приоритет'], ['images', 'Фото']];
-  const cell = (v) => { const s = String(v ?? ''); return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  function download(name, rows) {
-    const text = '﻿' + rows.map((r) => r.map(cell).join(';')).join('\r\n');   // BOM — чтобы Excel открыл кириллицу
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
-    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  }
-  const outVal = (p, k) => (k === 'images' ? p.images.join(' ') : k === 'isNew' || k === 'hidden' ? (p[k] ? 'да' : '') : p[k] ?? '');
-  $('#exportBtn').addEventListener('click', () => {
-    download(`persona-furs-katalog-${new Date().toISOString().slice(0, 10)}.csv`, [COLS.map((c) => c[1]), ...products.map((p) => COLS.map(([k]) => outVal(p, k)))]);
-  });
-  $('#tplBtn').addEventListener('click', () => download('persona-furs-shablon.csv', [COLS.map((c) => c[1]),
-    ['196818', 'Шуба из норки «Милана»', 'Норка тон «Милана»', 'Mink coat “Milana”', 'Шуба', 'Норка', 'Без отделки', 'Капюшон', 'Чёрный', '110', '1150000', '1440000', 'да', '', '80', '']]));
-
-  function parseCSV(text) {
-    text = text.replace(/^﻿/, '');
-    const first = text.split(/\r?\n/, 1)[0];
-    const d = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ';' : ',';
-    const rows = []; let row = [], c = '', quoted = false;
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (quoted) { if (ch === '"') { if (text[i + 1] === '"') { c += '"'; i++; } else quoted = false; } else c += ch; }
-      else if (ch === '"') quoted = true;
-      else if (ch === d) { row.push(c); c = ''; }
-      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(c); rows.push(row); row = []; c = ''; }
-      else c += ch;
-    }
-    if (c || row.length) { row.push(c); rows.push(row); }
-    return rows.filter((r) => r.some((v) => v.trim()));
-  }
-  const norm = (s) => String(s).toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]/g, '');
-  const HEAD = Object.fromEntries(COLS.flatMap(([k, label]) => [[norm(k), k], [norm(label), k]]));
-  Object.assign(HEAD, { [norm('Наименование')]: 'name', [norm('Длина')]: 'length', [norm('Цена со скидкой')]: 'price', [norm('Тип')]: 'type', [norm('Скрыть')]: 'hidden' });
-
-  let importRows = null;
-  $('#importBtn').addEventListener('click', () => { importRows = null; $('#importResult').innerHTML = ''; $('#importGo').hidden = true; $('#importDlg').showModal(); });
-  $('#csvInput').addEventListener('change', async (e) => {
-    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
-    const buf = await file.arrayBuffer();
-    let text;
-    try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { text = new TextDecoder('windows-1251').decode(buf); }   // Excel часто сохраняет CSV в 1251
-    const rows = parseCSV(text);
-    const keys = (rows[0] || []).map((h) => HEAD[norm(h)] || null);
-    const box = $('#importResult');
-    if (!keys.includes('sku')) { box.innerHTML = '<p class="err">В первой строке не нашлась колонка «Артикул». Начните с шаблона.</p>'; $('#importGo').hidden = true; return; }
-    importRows = rows.slice(1).map((r) => {
-      const o = {};
-      keys.forEach((k, i) => {
-        if (!k) return;
-        const v = (r[i] || '').trim();
-        if (k === 'images') { if (v) o.images = v.split(/\s+/); }
-        else o[k] = v;
-      });
-      return o;
-    }).filter((o) => o.sku);
-    const known = new Set(products.map((p) => p.sku.toLowerCase()));
-    const upd = importRows.filter((o) => known.has(o.sku.toLowerCase())).length;
-    const unknownCols = (rows[0] || []).filter((h, i) => h.trim() && !keys[i]);
-    box.innerHTML = `<div class="result">Файл «${esc(file.name)}»: ${importRows.length} строк — <b>${upd}</b> обновится, <b>${importRows.length - upd}</b> новых.
-      ${unknownCols.length ? `<br><span class="muted">Колонки не распознаны и будут пропущены: ${unknownCols.map(esc).join(', ')}</span>` : ''}</div>`;
-    $('#importGo').hidden = !importRows.length;
-  });
-  $('#importGo').addEventListener('click', async () => {
-    const btn = $('#importGo'); btn.disabled = true;
-    try {
-      const r = await api('/api/admin/products/bulk', { json: { rows: importRows } });
-      await reload();
-      $('#importResult').innerHTML = `<div class="result">Готово: добавлено <b>${r.created}</b>, обновлено <b>${r.updated}</b>${r.errors.length ? `, с ошибками: <b>${r.errors.length}</b><ul>${r.errors.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '.'}</div>`;
-      btn.hidden = true;
-    } catch (err) { fail(err); }
     btn.disabled = false;
   });
 

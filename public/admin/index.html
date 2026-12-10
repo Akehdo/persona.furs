@@ -42,8 +42,6 @@
     <div class="head">
       <h1>Товары <span class="pill" id="countPill"></span></h1>
       <div class="head__act">
-        <button class="btn btn--outline" id="importBtn">Импорт CSV</button>
-        <button class="btn btn--outline" id="exportBtn">Экспорт CSV</button>
         <button class="btn btn--dark" id="addBtn">+ Добавить товар</button>
       </div>
     </div>
@@ -134,23 +132,6 @@
       <button class="btn btn--dark" id="saveBtn">Сохранить</button>
     </footer>
   </form>
-</dialog>
-
-<!-- ============ импорт ============ -->
-<dialog class="dlg dlg--narrow" id="importDlg">
-  <div class="dlg__form">
-    <header class="dlg__head"><h2>Импорт каталога из таблицы</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></header>
-    <div class="dlg__body">
-      <ol class="steps">
-        <li>Скачайте <button class="link" id="tplBtn">шаблон</button> или текущий каталог («Экспорт CSV»).</li>
-        <li>Заполните в Excel или Google Таблицах и сохраните как <b>CSV</b>.</li>
-        <li>Загрузите файл. Товары с тем же артикулом <b>обновятся</b>, новые — <b>добавятся</b>. Пустые ячейки не стирают то, что уже заполнено; пустая «Старая цена» убирает зачёркивание.</li>
-      </ol>
-      <label class="photos__add"><input type="file" id="csvInput" accept=".csv,text/csv" hidden><b>Выбрать CSV-файл</b><span>разделитель «;» или «,», кодировка UTF-8</span></label>
-      <div id="importResult"></div>
-    </div>
-    <footer class="dlg__foot"><span class="sp"></span><button type="button" class="btn btn--outline" data-close>Закрыть</button><button class="btn btn--dark" id="importGo" hidden>Загрузить</button></footer>
-  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" hidden></div>
