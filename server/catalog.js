@@ -16,6 +16,10 @@ const COLORS = BRAND.colors || {};
 class BadInput extends Error { constructor(m) { super(m); this.status = 400; } }
 
 const str = (v, max = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+// описание: в отличие от str сохраняет переносы строк (абзацы), но не больше одной пустой строки подряд
+const DESC_MAX = 2000;
+const text = (v, max = DESC_MAX) => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[^\S\n]+/g, ' ')
+  .replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 // «1 150 000 ₸», «1150000», «1150000,00» → 1150000; пусто → null
 function num(v, field) {
   if (v === null || v === undefined || String(v).trim() === '') return null;
@@ -35,6 +39,9 @@ function normalize(input, prev = {}) {
     name: str(p.name),
     nameKz: str(p.nameKz),
     nameEn: str(p.nameEn),
+    desc: text(p.desc),
+    descKz: text(p.descKz),
+    descEn: text(p.descEn),
     type: str(p.type, 60),
     fur: str(p.fur, 60),
     trim: str(p.trim, 60),

@@ -148,7 +148,7 @@
   const dlg = $('#editDlg'), form = $('#editForm');
   let editing = null, photos = [];
   let fresh = new Set();                    // фото, загруженные в этой форме: что не попадёт в товар, сервер удалит при закрытии
-  const FIELDS = ['sku', 'name', 'nameKz', 'nameEn', 'type', 'fur', 'trim', 'collar', 'color', 'length', 'price', 'oldPrice', 'popularity'];
+  const FIELDS = ['sku', 'name', 'nameKz', 'nameEn', 'desc', 'descKz', 'descEn', 'type', 'fur', 'trim', 'collar', 'color', 'length', 'price', 'oldPrice', 'popularity'];
   const F = (k) => form.elements.namedItem(k);
   // выпадающие списки: стандартные значения + то, что уже есть в каталоге; «Другое…» открывает поле для своего значения.
   // Само значение хранится в скрытом поле с тем же name — его и отправляет форма.
@@ -180,13 +180,21 @@
     PICKS.forEach(syncPick);
     F('isNew').checked = !!(p && p.isNew);
     F('hidden').checked = !!(p && p.hidden);
-    form.querySelector('details.more').open = !!(p && (p.nameKz || p.nameEn));
+    form.querySelector('details.more').open = !!(p && (p.nameKz || p.nameEn || p.descKz || p.descEn));
+    $$('.count', form).forEach(updateCount);
     photos = p ? p.images.map((url) => ({ url })) : [];
     fresh = new Set();
     renderPhotos(); renderPreview();
     dlg.showModal();
     if (!p) setTimeout(() => F('sku').focus(), 30);
   }
+  // счётчик символов у названия и описаний: «120 / 2000», ближе к лимиту — красным
+  function updateCount(el) {
+    const inp = el.closest('.field').querySelector('input, textarea'), n = inp.value.length, max = inp.maxLength;
+    el.textContent = `${n.toLocaleString('ru-RU')} / ${max.toLocaleString('ru-RU')}`;
+    el.classList.toggle('count--full', n >= max * 0.95);
+  }
+  form.addEventListener('input', (e) => { const c = e.target.closest('.field')?.querySelector('.count'); if (c) updateCount(c); });
   $('#addBtn').addEventListener('click', () => openEdit(null));
   dlg.addEventListener('close', () => {
     const urls = [...fresh]; fresh = new Set();

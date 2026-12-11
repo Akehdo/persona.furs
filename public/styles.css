@@ -140,6 +140,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .product__prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 14px 0 4px; }
 .product__price { font: 700 24px var(--font); }
 .product__h { margin: 22px 0 8px; font: 600 14px var(--font-head); }
+/* описание из админки: абзацы (переносы строк) сохраняются */
+.product__desc { margin: 18px 0 0; color: #444; font-size: 14px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 .product__specs { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: 14px; }
 .product__specs dt { color: var(--muted); }
 .product__specs dd { margin: 0; }
@@ -280,7 +282,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .city-list button.on { color: var(--accent); font-weight: 500; }
 .store { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .store b { display: block; }
-.store-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.store-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+/* номер телефона: широкая кнопка звонка и квадратная зелёная кнопка WhatsApp того же номера */
+.phone-row { display: flex; gap: 8px; }
+.phone-row .btn { flex: 1; }
+.phone-row .btn.phone-row__wa { flex: none; width: 44px; padding: 0; color: #1fa855; border-color: #1fa855; }
+.phone-row .btn.phone-row__wa:hover { background: #1fa855; color: #fff; }
+.phone-row__wa svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 .radio-list { display: flex; flex-direction: column; }
 .radio { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .radio:last-child { border-bottom: 0; }
@@ -433,7 +441,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .modal__box h3 { font-size: 18px; }
   .row { flex-direction: column; }
   .row .btn { height: 48px; }
-  .store-actions .btn { flex: 1; }
+  .store-actions .btn { height: 48px; }
+  .phone-row .btn.phone-row__wa { width: 48px; }
 
   .cookie { left: 10px; right: 10px; bottom: calc(var(--tabbar-h) + var(--safe-b) + 10px); max-width: none; flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; font-size: 12px; }
 }

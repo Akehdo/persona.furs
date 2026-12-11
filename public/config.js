@@ -10,7 +10,8 @@ window.BRAND = {
   logoUrl: 'img/logo.png',                           // вырезан из аватарки Instagram (186 px) — попросить исходник/вектор
 
   phone: '+7 (707) 848-45-55',                       // основной номер, на нём WhatsApp
-  phone2: '+7 (701) 241-88-88',                      // второй номер (WhatsApp на нём обещали подключить 03.12.2026)
+  phone2: '+7 (701) 241-88-88',                      // второй номер, на нём тоже WhatsApp
+  whatsapp2: '77012418888',                          // WhatsApp второго номера для wa.me без «+»; пусто — кнопки WhatsApp у него не будет
   email: 'persona.furs@mail.ru',
   whatsapp: '77078484555',                           // номер для wa.me без «+»
   instagram: 'persona.furs',                         // логин без @

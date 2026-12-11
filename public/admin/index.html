@@ -92,12 +92,16 @@
         <label class="field"><span>Артикул *</span><input name="sku" required maxlength="40"></label>
         <label class="field"><span>Категория</span><select data-pick="type"></select><input name="type" maxlength="60" placeholder="Впишите своё значение" hidden></label>
       </div>
-      <label class="field"><span>Название *</span><input name="name" required maxlength="200" placeholder="Шуба из норки «Милана»"></label>
+      <label class="field"><span>Название * <i class="count"></i></span><input name="name" required maxlength="200" placeholder="Шуба из норки «Милана»"></label>
+      <label class="field"><span>Описание <i class="count"></i></span><textarea name="desc" rows="5" maxlength="2000" placeholder="Мех, крой, чем модель хороша. Абзацы сохраняются."></textarea></label>
+      <p class="hint">Название — коротко, оно видно в карточке каталога. Подробный текст — в описание, его видно в окне товара.</p>
       <details class="more">
-        <summary>Название на казахском и английском</summary>
-        <label class="field"><span>Қазақша</span><input name="nameKz" maxlength="200"></label>
-        <label class="field"><span>English</span><input name="nameEn" maxlength="200"></label>
-        <p class="hint">Если не заполнить — на этих языках покажется русское название.</p>
+        <summary>Название и описание на казахском и английском</summary>
+        <label class="field"><span>Название · Қазақша</span><input name="nameKz" maxlength="200"></label>
+        <label class="field"><span>Описание · Қазақша <i class="count"></i></span><textarea name="descKz" rows="4" maxlength="2000"></textarea></label>
+        <label class="field"><span>Название · English</span><input name="nameEn" maxlength="200"></label>
+        <label class="field"><span>Описание · English <i class="count"></i></span><textarea name="descEn" rows="4" maxlength="2000"></textarea></label>
+        <p class="hint">Если не заполнить — на этих языках покажется русский текст.</p>
       </details>
 
       <fieldset class="prices">

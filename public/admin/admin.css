@@ -37,7 +37,12 @@ h1, h2 { font-family: var(--head); font-weight: 700; margin: 0; }
 .field select { width: 100%; height: 42px; padding: 0 36px 0 12px; border: 1px solid #d6d1ca; border-radius: 6px; cursor: pointer; outline: none; -webkit-appearance: none; appearance: none;
   background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2377716a' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center / 12px 8px; }
 .field select + input { margin-top: 6px; }
-.field select:focus, .field input:focus, .bar input:focus { border-color: var(--text); box-shadow: 0 0 0 3px rgba(0,0,0,.06); }
+.field textarea { width: 100%; min-height: 96px; padding: 10px 12px; border: 1px solid #d6d1ca; border-radius: 6px; background: var(--surface); outline: none; line-height: 1.5; resize: vertical; }
+.field select:focus, .field input:focus, .field textarea:focus, .bar input:focus { border-color: var(--text); box-shadow: 0 0 0 3px rgba(0,0,0,.06); }
+/* счётчик символов справа от подписи поля */
+.field > span { display: flex; justify-content: space-between; gap: 8px; }
+.count { font-style: normal; font-variant-numeric: tabular-nums; }
+.count--full { color: var(--accent); }
 .field input:invalid.touched { border-color: var(--accent); }
 .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 .check input, .cb input { width: 18px; height: 18px; accent-color: var(--text); }

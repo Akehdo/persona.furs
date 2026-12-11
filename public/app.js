@@ -33,6 +33,7 @@
   const t = (k, ...a) => { const v = window.I18N[lang][k] ?? window.I18N.ru[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
   const tv = (v) => (window.I18N[lang].values && window.I18N[lang].values[v]) || v;     // значение фильтра
   const pname = (p) => (lang === 'kz' && p.nameKz) || (lang === 'en' && p.nameEn) || p.name;
+  const pdesc = (p) => (lang === 'kz' && p.descKz) || (lang === 'en' && p.descEn) || p.desc || '';
   const money = (n) => Math.round(n).toLocaleString('ru-RU') + ' ' + B.currency;
   const L = (v) => (v && typeof v === 'object' ? v[lang] ?? v.ru : v);   // { ru, kz, en } → текст на текущем языке
   const brandText = (k) => L(B[k]);
@@ -98,12 +99,17 @@
   });
 
   /* ================= WhatsApp ================= */
-  const waUrl = (text) => `https://wa.me/${B.whatsapp}` + (text ? `?text=${encodeURIComponent(text)}` : '');
+  const waUrl = (text, num = B.whatsapp) => `https://wa.me/${num}` + (text ? `?text=${encodeURIComponent(text)}` : '');
 
   /* ================= бренд, контакты, города ================= */
   const tel = (n) => 'tel:' + n.replace(/[^\d+]/g, '');
   const telHref = tel(B.phone);
-  const PHONES = [B.phone, B.phone2].filter(Boolean);
+  // номера салона: у каждого звонок и, если подключён, свой WhatsApp
+  const CONTACTS = [{ phone: B.phone, wa: B.whatsapp }, { phone: B.phone2, wa: B.whatsapp2 }].filter((c) => c.phone);
+  const WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.3-1.8-.9-.8.8c-1-.4-2-1.4-2.4-2.4l.8-.8-.9-1.8z"/></svg>';
+  // строка на номер: кнопка звонка и рядом квадратная кнопка WhatsApp этого номера; text — готовое сообщение (например, заказ товара)
+  const phoneRows = (cls, label, text) => CONTACTS.map((c) => `<div class="phone-row"><a class="btn ${cls}" href="${tel(c.phone)}">${label ? esc(label) + ' ' : ''}${esc(c.phone)}</a>` +
+    (c.wa ? `<a class="btn phone-row__wa" href="${waUrl(text, c.wa)}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(c.phone)}" title="WhatsApp ${esc(c.phone)}">${WA_SVG}</a>` : '') + '</div>').join('');
   let currentCity = B.defaultCity;
   function applyBrand() {
     $$('[data-brand-href]').forEach((el) => {
@@ -143,7 +149,7 @@
     const main = B.stores[0];
     if (main) $$('.js-addr').forEach((el) => (el.textContent = `${L(main.cityLabel) || main.city}, ${L(main.address)} · ${L(main.hours)}`));
     $('#storesList').innerHTML = list.map((s) => `<div class="store"><b>${esc(L(s.cityLabel) || s.city)}</b>${esc(L(s.address))}<div class="muted">${esc(L(s.hours))}</div></div>`).join('') +
-      `<div class="store-actions">${PHONES.map((p) => `<a class="btn btn--dark" href="${tel(p)}">${esc(p)}</a>`).join('')}${B.whatsapp ? `<a class="btn btn--outline" href="https://wa.me/${B.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>`;
+      `<div class="store-actions">${phoneRows('btn--dark')}</div>`;
   }
 
   /* ================= картинка-заглушка (пока нет фото) ================= */
@@ -447,11 +453,12 @@
         <div class="card__sku">${t('sku')} ${p.sku}</div>
         <div class="product__prices"><span class="product__price">${money(p.price)}</span>${p.oldPrice ? `<span class="card__old">${money(p.oldPrice)}</span>` : ''}</div>
         ${months ? `<div class="card__inst">${t('perMonth', money(Math.ceil(p.price / months / 100) * 100))} · ${esc(L(B.installment.label))}</div>` : ''}
+        ${pdesc(p) ? `<p class="product__desc">${esc(pdesc(p))}</p>` : ''}
         <h4 class="product__h">${t('specs')}</h4>
         <dl class="product__specs">${specs.map(([k, v]) => `<dt>${t(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
         <div class="product__actions">
           ${B.whatsapp ? `<a class="btn btn--wa btn--block" href="${waUrl(t('waOrder', pname(p), p.sku, money(p.price)))}" target="_blank" rel="noopener">${t('orderWa')}</a>` : ''}
-          <a class="btn btn--outline btn--block" href="${telHref}">${t('call')} ${esc(B.phone)}</a>
+          ${phoneRows('btn--outline', t('call'), t('waOrder', pname(p), p.sku, money(p.price)))}
         </div>
         <p class="stock-note">${t('stockNote')}</p>
       </div>`;
