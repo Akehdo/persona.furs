@@ -232,11 +232,18 @@
     col_classic: (s) => { s.fur.add('Норка'); s.trim.add('Без отделки'); },
     col_eco: () => {}, col_young: (s) => s.type.add('Жакет'),
   };
-  const FURS = [...new Set(ALL.map((p) => p.fur))];
+  // «Без меха» всегда последним, остальные по алфавиту
+  const FURS = [...new Set(ALL.map((p) => p.fur))].sort((a, b) => (a === 'Без меха') - (b === 'Без меха') || a.localeCompare(b, 'ru'));
+  // в меню каталога в одной колонке не больше MEGA_ROWS пунктов; длинный список делится на равные подколонки
+  const MEGA_ROWS = 7;
+  function balanceMega() {
+    $$('.mega__list').forEach((el) => { const n = el.children.length; el.style.setProperty('--rows', Math.ceil(n / Math.ceil(n / MEGA_ROWS)) || 1); });
+  }
   function buildNavLinks() {
     $$('.js-cats-links').forEach((el) => (el.innerHTML = CATS.map((k) => `<a href="#" data-cat="${k}">${t(k)}</a>`).join('')));
     $$('.js-fur-links').forEach((el) => (el.innerHTML = FURS.map((f) => `<a href="#" data-fur="${esc(f)}">${tv(f)}</a>`).join('')));
     $$('.js-col-links').forEach((el) => (el.innerHTML = Object.keys(COLLECTIONS).map((k) => `<a href="#" data-col="${k}">${t(k)}</a>`).join('')));
+    balanceMega();
     $('.js-cats-chips').innerHTML = CATS.map((k, i) => `<a href="#" data-cat="${k}" class="${i === 0 ? 'active' : ''}">${t(k)}</a>`).join('');
   }
   document.addEventListener('click', (e) => {

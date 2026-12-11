@@ -65,11 +65,12 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .lang button.on { background: var(--dark); color: #fff; }
 
 .mega { border-top: 1px solid var(--line); background: #fff; box-shadow: 0 12px 30px rgba(0,0,0,.06); }
-.mega__inner { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 40px; padding-top: 28px; padding-bottom: 32px; }
+/* группы по ширине содержимого, равномерно по строке; длинный список сам делится на подколонки (число строк задаёт app.js) */
+.mega__inner { display: flex; justify-content: space-between; gap: 48px; padding-top: 28px; padding-bottom: 32px; }
 .mega h4 { margin: 0 0 12px; font: 700 14px var(--font-head); }
 .mega a { display: block; padding: 4px 0; color: #444; }
 .mega a:hover { color: var(--accent); }
-.mega__cols > div, .mega__cols { columns: 3; }
+.mega__list { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 6), auto); column-gap: 48px; justify-content: start; }
 
 /* ---------- первый экран и преимущества ---------- */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
